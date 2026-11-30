@@ -21,7 +21,7 @@ then substitute the runner command below, using an unused domain and a new
 output directory:
 
 ```bash
-CAMBOT_RUN_BIMANUAL=1 bash tools/run_ur5_mock_controller.sh /evidence/NEW_REPLAY
+CAMBOT_RUN_BIMANUAL=1 bash tools/controllers/run_ur5_mock_controller.sh /evidence/NEW_REPLAY
 ```
 
 The runner first repeats all eight carrier protocol checks, then runs seven

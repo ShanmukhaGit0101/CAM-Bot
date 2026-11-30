@@ -46,7 +46,7 @@ For the exact original display, invoke the existing launch directly with
 Existing slides, images and sealed experiments retain their original appearance
 and provenance. New screenshots/logs belong in fresh output directories.
 
-[Retained visual run, previews and regression results](evidence/DELIVERY/arm_view_20261115/README.md).
+[Retained visual run, previews and regression results](../evidence/DELIVERY/arm_view_20261115/README.md).
 
 ## Exchanged arm arrangement and shorter carrier turns
 
@@ -79,7 +79,7 @@ pose remains a visual illustration: tool contact, object attachment and grasp
 feedback are not physically verified. The workpiece continues to follow the
 existing visual state interpolation.
 
-[New motion replay and measured turn angles](evidence/DELIVERY/arm_motion_20261115/README.md).
+[New motion replay and measured turn angles](../evidence/DELIVERY/arm_motion_20261115/README.md).
 After pulling this update, rebuild the core packages and restart Launch/Observe;
 the existing VS Code task sequence automatically uses the new effective plan.
 

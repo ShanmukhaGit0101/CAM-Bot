@@ -4,7 +4,7 @@ The optional `carrier_controller_testbed` package runs the real Humble
 `controller_manager`, `JointTrajectoryController` and `JointStateBroadcaster`
 against `mock_components/GenericSystem`. It is a controller protocol testbed,
 not Gazebo dynamics, a UR robot driver, physical actuation or a complete tending
-cycle. Current dispositions live in [STATUS.md](STATUS.md).
+cycle. Current dispositions live in [STATUS.md](../STATUS.md).
 
 ## Scope and architecture
 
@@ -68,7 +68,7 @@ docker exec "$container" /ros_entrypoint.sh bash -ec '
     --packages-select carrier_control carrier_description carrier_controller_testbed
   colcon test-result --verbose
   python3 tools/check_ay13_docs.py --installed
-  bash tools/run_ur5_mock_controller.sh /evidence/replay
+  bash tools/controllers/run_ur5_mock_controller.sh /evidence/replay
 ' 2>&1 | tee "$output/runner.log"
 printf 'Retained evidence: %s\n' "$output"
 )
@@ -79,7 +79,7 @@ nodes and an existing replay output. Use `/ros_entrypoint.sh` for `docker exec`:
 Docker does not invoke the image entrypoint for exec. The headless image pins
 the ROS base digest and records apt controller versions; apt packages may
 advance, so future images need their own validation. It has no RViz overlay or
-hardware driver. Use the existing [Humble image](CLOUD_HUMBLE.md) for AY-13's
+hardware driver. Use the existing [Humble image](../CLOUD_HUMBLE.md) for AY-13's
 visual/RViz replay. That validator now scopes rosdep to its two core packages,
 matching its build selection, so the optional third package does not silently
 add controller dependencies to the visual replay.

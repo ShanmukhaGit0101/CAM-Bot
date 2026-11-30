@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Run inside the Task-7 image after scoped colcon build, in an unused ROS domain.
 set -eo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+runner="$(realpath "${BASH_SOURCE[0]}")"
+cd "$(dirname "$runner")/../.."
 [[ $# == 1 && ! -e "$1" ]] || { echo 'Usage: NEW_OUTPUT_DIRECTORY'; exit 2; }
 out="$(realpath -m "$1")"
 mkdir -p "$out"
@@ -41,12 +42,12 @@ cleanup() {
   wait "$launch_pid" || true
 }
 trap cleanup EXIT
-python3 tools/probe_ur5_mock_controller.py "$out/probe" > "$out/probe.log" 2>&1
+python3 tools/controllers/probe_ur5_mock_controller.py "$out/probe" > "$out/probe.log" 2>&1
 if [[ "${CAMBOT_RUN_BIMANUAL:-0}" == 1 ]]; then
-  python3 tools/probe_bimanual_mock_controller.py "$out/bimanual" > "$out/bimanual.log" 2>&1
+  python3 tools/controllers/probe_bimanual_mock_controller.py "$out/bimanual" > "$out/bimanual.log" 2>&1
 fi
 if [[ "${CAMBOT_RUN_BENCHMARK:-0}" == 1 ]]; then
-  python3 tools/benchmark_mock_controller.py "$out/benchmark" > "$out/benchmark.log" 2>&1
+  python3 tools/controllers/benchmark_mock_controller.py "$out/benchmark" > "$out/benchmark.log" 2>&1
 fi
 cleanup
 trap - EXIT

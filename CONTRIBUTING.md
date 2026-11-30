@@ -93,7 +93,7 @@ rg -n '/home/' -g '*.py' -g '*.yaml' -g '*.xacro' src tools
 
 ## Before opening a PR
 
-Use the [workbench setup](docs/VSCODE.md) for the host Python dependencies and
+Use the [workbench setup](docs/demo/VSCODE.md) for the host Python dependencies and
 Humble environment. From the root, run the checks relevant to your change:
 
 ```bash

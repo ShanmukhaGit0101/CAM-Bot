@@ -34,7 +34,7 @@ inside Humble for ROS. The venv does not provide `rclpy` on CachyOS.
 
 For your Wayland/XWayland session (`DISPLAY` previously `:1`), start one dedicated
 container. This reuses `cambot-humble:ay13-reproducible`, containing the patched
-RViz library. If the image is absent, follow [CLOUD_HUMBLE.md](CLOUD_HUMBLE.md)
+RViz library. If the image is absent, follow [CLOUD_HUMBLE.md](../CLOUD_HUMBLE.md)
 with `docker buildx build --load`; build it **before** rehearsal. The headless
 `controller-testbed` image alone cannot display RViz.
 
@@ -70,7 +70,7 @@ explicitly remove that container (`docker rm cambot-vscode`) before the block.
 Repository files are bind-mounted and are not removed by container removal.
 
 For native Ubuntu/Humble, open the repository directly in VS Code after preparing
-its dependencies using the [clean-checkout quick start](ayush/README.md#clean-checkout-quick-start). Tasks automatically use native
+its dependencies using the [clean-checkout quick start](../ayush/README.md#clean-checkout-quick-start). Tasks automatically use native
 Humble. An existing patched overlay at `/opt/cambot/rviz` is sourced when present.
 To force a different prepared container, launch VS Code with
 `CAMBOT_CONTAINER=your-container code .`; it must mount this checkout at
@@ -149,8 +149,8 @@ For integration behavior, use the live Launch/Observe tasks above.
 | Kinematics, sampled workspace and five assumed placements | Task 10; generated `study/report.json`, `workspace.png`, coverage/point CSVs |
 | Offline analysis, geometry and presentation tests | Task 11; no ROS required |
 | Carrier and four-joint mock controller action protocols | Optional mock build/test, in the separate controller image below |
-| Compact module design | [CAD README](../design/compact_module/README.md), `generated/preview.png`, STEP/URDF and mass/clearance reports; optional CAD dependencies are separate |
-| Team workstreams and final results | [Contribution record](../presentation/CONTRIBUTIONS.md), presentation, report and speaker notes |
+| Compact module design | [CAD README](../../design/compact_module/README.md), `generated/preview.png`, STEP/URDF and mass/clearance reports; optional CAD dependencies are separate |
+| Team workstreams and final results | [Contribution record](../../presentation/CONTRIBUTIONS.md), presentation, report and speaker notes |
 
 The workspace task reproduces the existing assumed kinematic model; it is not a
 whole-cell collision or physical placement validation. CAD is a separate prototype
@@ -158,7 +158,7 @@ and is not silently swapped into the accepted live demo. PNG bytes may vary with
 Matplotlib; compare numerical results and provenance.
 
 Optional mock controller tasks require the **controller-testbed** image from
-[TASK7_CONTROLLER.md](TASK7_CONTROLLER.md), not the visual-only image. Stop the
+[TASK7_CONTROLLER.md](../controllers/TASK7_CONTROLLER.md), not the visual-only image. Stop the
 visual launch first. Start another container bound to the same checkout using
 that image (no GUI needed), then run the terminal commands with its name:
 
@@ -194,6 +194,6 @@ session. If your desktop's `DISPLAY` changes, recreate the stopped container wit
 the new value. The HTML/PDF fallback always remains available without ROS.
 
 The scripts and code-level checks are verified as recorded in
-[execution verification](../presentation/execution-verification.md).
+[execution verification](../../presentation/execution-verification.md).
 A fresh GUI rehearsal on your laptop is still necessary before the presentation;
 the new VS Code tasks do not themselves constitute a new human RViz acceptance.

@@ -35,7 +35,7 @@ blank records for measurements, provenance and validation; it does not change
 the working demonstration or establish controller readiness.
 
 Task 7 (UR5 controller integration) is **PARTIAL**: an isolated
-[ros2_control mock testbed](TASK7_CONTROLLER.md) now verifies the production
+[ros2_control mock testbed](controllers/TASK7_CONTROLLER.md) now verifies the production
 carrier action method against the real joint trajectory controller, including
 feedback, rejection, controller errors, cancellation and timeout. A fresh
 checkout passed 73 package results (0 failures, 2 skips) and all eight live
@@ -49,7 +49,7 @@ Task 13 now also has a separate [20-cycle synthetic carrier baseline](evidence/T
 20 successes, zero attempted failures, with controller feedback and return-position
 checks. These are mock carrier cycles, not complete tending cycles; the full
 10–20-cycle tending baseline remains pending. The
-[Tasks 7–15 dependency record](CONTROLLER_NEXT_STEPS.md) identifies the missing
+[Tasks 7–15 dependency record](controllers/CONTROLLER_NEXT_STEPS.md) identifies the missing
 interfaces, geometry and hardware evidence needed for subsequent milestones.
 
 Task 15 (detailed mechanical design) remains **PARTIAL**. The
@@ -110,11 +110,11 @@ A separate STEP round-trip confirmed 14 valid solids. A discrete nonadjacent-mod
 2 kg budget; total mass and actual carrier compatibility remain unverified.
 The original reference-based concept and accepted ROS implementation are
 unchanged; no ROS or physical replay is claimed for the new CAD prototype.
-The final presentation package and [VS Code execution workflow](VSCODE.md) are
+The final presentation package and [VS Code execution workflow](demo/VSCODE.md) are
 prepared on `feat/sda20-cad-assessment`. [New execution checks](../presentation/execution-verification.md)
 pass core builds/tests, analysis regeneration and all 15 optional mock protocol
 cases; the existing accepted record remains the GUI demonstration baseline.
-The [arm presentation view](ARM_PRESENTATION.md) adds clearer display geometry
+The [arm presentation view](demo/ARM_PRESENTATION.md) adds clearer display geometry
 without changing the accepted motion or collision model. Its
 [separate headless RViz replay](evidence/DELIVERY/arm_view_20261115/README.md) passes
 one cycle, one publisher and clean shutdown; 80 package results have no failures
@@ -128,7 +128,7 @@ unchanged.
 
 ## Additional presentation scenarios
 
-The user's November 16 request adds [three assumed visual cells](DEMO_SCENARIOS.md):
+The user's November 16 request adds [three assumed visual cells](demo/DEMO_SCENARIOS.md):
 compact carrier-position reuse, stepped station heights and tighter precision
 proxy bounds. [Fresh scenario evidence](evidence/DELIVERY/scenarios_20261116/README.md)
 records one passing cycle for the original plus each new layout, one publisher

@@ -12,9 +12,10 @@ import subprocess
 import sys
 import time
 
-from check_ros_shutdown import check_shutdown
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from tools.check_ros_shutdown import check_shutdown  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = {'original': 5, 'compact': 3, 'tiered': 5, 'precision': 5}
 
 

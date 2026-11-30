@@ -1,7 +1,7 @@
 """Hand-calculated visual joint-excursion fixtures and missing telemetry cases."""
 
 import unittest
-from tools.analyze_demo_motion import summarize
+from tools.scenarios.analyze_demo_motion import summarize
 
 
 def event(action, start, end, result='COMPLETED', **extra):

@@ -106,27 +106,27 @@ and retained carrier URDF. The original installed plan is unchanged. Exact sourc
 hashes and assumptions are included in each scenario. Controller targets/flags
 remain unvalidated; these files must not be treated as hardware programs.
 
-To change a derived layout, edit [the generator](../tools/generate_demo_scenarios.py).
-It reads the [base plan](../src/carrier_control/config/machine_tending.json) and the
-[retained carrier model](../experiments/workspace/runs/model-study-20261107/model.urdf).
+To change a derived layout, edit [the generator](../../tools/scenarios/generate_demo_scenarios.py).
+It reads the [base plan](../../src/carrier_control/config/machine_tending.json) and the
+[retained carrier model](../../experiments/workspace/runs/model-study-20261107/model.urdf).
 From the repository root, generate candidates into a fresh directory with the
 [host Python environment](VSCODE.md) and compare them with the packaged inputs:
 
 ```bash
 scene_dir="$(mktemp -d)/scenarios"
-.venv/bin/python tools/generate_demo_scenarios.py --output "$scene_dir"
+.venv/bin/python tools/scenarios/generate_demo_scenarios.py --output "$scene_dir"
 for candidate in "$scene_dir"/scenario_*.json; do
   diff -u "src/carrier_control/config/${candidate##*/}" "$candidate"
 done
 ```
 
 Review the differences, then copy the intended generated files into
-[the package config directory](../src/carrier_control/config/) for the same
+[the package config directory](../../src/carrier_control/config/) for the same
 commit as the generator or base-plan change. Run the regeneration and
 geometry checks from the repository root:
 
 ```bash
-PYTHONPATH=src/carrier_control:src/carrier_description .venv/bin/python -m unittest tools.test_generate_demo_scenarios -v
+PYTHONPATH=src/carrier_control:src/carrier_description .venv/bin/python -m unittest tools.scenarios.test_generate_demo_scenarios -v
 ```
 
 Rebuild with task 01, test with task 02, then launch the affected scene.
@@ -137,11 +137,11 @@ In a prepared Humble GUI environment, the repeatable runtime checker uses the
 same launch wrapper, existing ROS observers and strict shutdown checks:
 
 ```bash
-python3 tools/verify_demo_scenarios.py /tmp/cambot-scenes-replay-NEW
+python3 tools/scenarios/verify_demo_scenarios.py /tmp/cambot-scenes-replay-NEW
 ```
 
 It needs an unused nonzero ROS domain, DISPLAY, patched RViz and installed core
 packages. Optional `--screenshots` requires PyQt5. Every attempt uses new paths;
-failed launches/probes are retained. The [scenario verification record](evidence/DELIVERY/scenarios_20261116/README.md)
+failed launches/probes are retained. The [scenario verification record](../evidence/DELIVERY/scenarios_20261116/README.md)
 records the actual outcomes and environment, including the initial unpatched
 RViz shutdown failure rather than presenting it as a successful replay.

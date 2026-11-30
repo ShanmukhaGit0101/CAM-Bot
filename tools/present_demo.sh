@@ -33,7 +33,7 @@ ros2 pkg prefix rviz2 >/dev/null 2>&1 || {
   exit 2
 }
 [[ -n "${DISPLAY:-}" ]] || {
-  echo 'DISPLAY is unset. Configure GUI forwarding using docs/VSCODE.md.' >&2
+  echo 'DISPLAY is unset. Configure GUI forwarding using docs/demo/VSCODE.md.' >&2
   exit 2
 }
 nodes="$(ros2 node list --no-daemon)"
