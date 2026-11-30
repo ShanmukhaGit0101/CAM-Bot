@@ -19,8 +19,8 @@ establishes that the five station rectangles do not overlap each other.
 
 ## Run from VS Code
 
-Stay on `fix/arm-presentation` (or its merged main). Pull the update and build
-using **CAM-BOT: 01 Build visual demo**, then run **02 Test core packages**.
+The scenarios are included on `main`. From the checkout you want to run, build
+using **CAM-BOT: 01 Build visual demo**, then run **CAM-BOT: 02 Test core packages**.
 Stop any previous Launch and Observe tasks first. Use one of these launch tasks:
 
 - **CAM-BOT: 13 Scenario 1: compact shared workspace**.
@@ -106,11 +106,32 @@ and retained carrier URDF. The original installed plan is unchanged. Exact sourc
 hashes and assumptions are included in each scenario. Controller targets/flags
 remain unvalidated; these files must not be treated as hardware programs.
 
-Regenerate into a new directory on the host with workbench Python dependencies:
+To change a derived layout, edit [the generator](../tools/generate_demo_scenarios.py).
+It reads the [base plan](../src/carrier_control/config/machine_tending.json) and the
+[retained carrier model](../experiments/workspace/runs/model-study-20261107/model.urdf).
+From the repository root, generate candidates into a fresh directory with the
+[host Python environment](VSCODE.md) and compare them with the packaged inputs:
 
 ```bash
-.venv/bin/python tools/generate_demo_scenarios.py --output /tmp/cambot-scenes-NEW
+scene_dir="$(mktemp -d)/scenarios"
+.venv/bin/python tools/generate_demo_scenarios.py --output "$scene_dir"
+for candidate in "$scene_dir"/scenario_*.json; do
+  diff -u "src/carrier_control/config/${candidate##*/}" "$candidate"
+done
 ```
+
+Review the differences, then copy the intended generated files into
+[the package config directory](../src/carrier_control/config/) for the same
+commit as the generator or base-plan change. Run the regeneration and
+geometry checks from the repository root:
+
+```bash
+PYTHONPATH=src/carrier_control:src/carrier_description .venv/bin/python -m unittest tools.test_generate_demo_scenarios -v
+```
+
+Rebuild with task 01, test with task 02, then launch the affected scene.
+The wrapper reads the installed JSON and writes a new effective `plan.json`
+for that run. This leaves a record of the exact plan that produced its CSV.
 
 In a prepared Humble GUI environment, the repeatable runtime checker uses the
 same launch wrapper, existing ROS observers and strict shutdown checks:

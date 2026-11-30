@@ -70,7 +70,7 @@ explicitly remove that container (`docker rm cambot-vscode`) before the block.
 Repository files are bind-mounted and are not removed by container removal.
 
 For native Ubuntu/Humble, open the repository directly in VS Code after preparing
-its dependencies using [the README](../README.md). Tasks automatically use native
+its dependencies using the [clean-checkout quick start](ayush/README.md#clean-checkout-quick-start). Tasks automatically use native
 Humble. An existing patched overlay at `/opt/cambot/rviz` is sourced when present.
 To force a different prepared container, launch VS Code with
 `CAMBOT_CONTAINER=your-container code .`; it must mount this checkout at
@@ -124,9 +124,8 @@ A new one-cycle run is not the archived five-trial qualification.
 
 ## Three additional scenes
 
-After completing the original run, choose a [new visual scenario](DEMO_SCENARIOS.md)
-with tasks **13 Compact shared workspace**, **14 Stepped-height cell**, or
-**15 Precision transfer cell**. Use the same Observe/Start/Analyze tasks, with
+After completing the original run, choose one of the three
+[scenario launch tasks](DEMO_SCENARIOS.md#run-from-vs-code). Use the same Observe/Start/Analyze tasks, with
 only one scene running at a time. Task 08 additionally creates a `motion/`
 report of carrier and local-arm visual joint excursions, with clearly labelled
 calculated references.
