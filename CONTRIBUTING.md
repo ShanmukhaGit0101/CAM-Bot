@@ -1,11 +1,15 @@
-# Contributing to CAMBOT
+# Contributing to CAM-BOT
+
+Start with the [repository map](README.md#repository-map) to find the package,
+study or evidence record that owns your change.
 
 ## Before your first commit
 
 ```bash
-git config user.name  "Your Name"
-git config user.email "you@example.com"
-git lfs install
+git config --local user.name  "Your Name"
+git config --local user.email "you@example.com"
+git lfs install --local
+git lfs pull
 ```
 
 Git identity is needed to **commit**. GitHub credentials are needed to **push**.
@@ -14,16 +18,15 @@ is fine.
 
 ## Branches
 
-```text
-main
-│
-├── development
-│
-├── feature/kinematics
-├── feature/control
-├── feature/carrier-design
-├── feature/simulation
-└── feature/perception
+Use a short-lived branch for one reviewable change. For new work, check your
+working tree and branch from the team's current `origin/main`. If your change
+depends on an unmerged feature, record that base in the review. For example,
+from a clean checkout:
+
+```bash
+git status --short --branch
+git fetch origin
+git switch -c docs/demo-notes origin/main
 ```
 
 - Never push experimental or broken code directly to `main`.
@@ -49,11 +52,14 @@ the command line so history stays reviewable.
 Covered by `.gitignore`:
 
 ```text
-__pycache__/  *.pyc  build/  install/  log/  .venv/
+__pycache__/  *.pyc  build/  install/  log/  .venv/  .cambot-runs/
 ```
 
-Large binaries (`*.csv`, `*.webm`, `*.docx`, `*.pptx`) route through Git LFS via
-`.gitattributes`. Raw rosbags never go in the repository at all.
+Keep rehearsal logs and bags in your local run directory. For evidence that
+will support a result, use a new dated capture with the source revision, inputs
+and observed outcome. Keep published raw data, snapshots, checksums and plots
+at their original paths. The [LFS rules](.gitattributes) cover new CSVs, bag
+databases and selected media, with [explicit exceptions for legacy blobs](docs/GIT_LFS.md).
 
 ## Filenames
 
@@ -82,15 +88,27 @@ work from a fresh clone.
 Verify with:
 
 ```bash
-grep -rn "/home/" --include="*.py" --include="*.yaml" --include="*.xacro" .
+rg -n '/home/' -g '*.py' -g '*.yaml' -g '*.xacro' src tools
 ```
 
 ## Before opening a PR
 
+Use the [workbench setup](docs/demo/VSCODE.md) for the host Python dependencies and
+Humble environment. From the root, run the checks relevant to your change:
+
 ```bash
-colcon build --symlink-install && source install/setup.bash
-xacro src/carrier_description/urdf/<file>.xacro > /tmp/check.urdf
-check_urdf /tmp/check.urdf
+bash tools/workbench.sh offline-test
+bash tools/workbench.sh build
+bash tools/workbench.sh test
 ```
 
-Confirm `docs/STATUS.md` reflects what you changed.
+For a robot or scenario change, also [run the affected scene](README.md#run-the-demo)
+and record the terminal result and run path. In the review, identify the files
+changed, commands run and any failures or skips. If a task's disposition
+changes, update [status](docs/STATUS.md) and its [evidence ledger](docs/ayush/ledger.json).
+
+The [documentation checker](tools/check_ay13_docs.py) compares every tracked
+`src/` file with the [maintained source inventory](artifacts/verification/source_inventory.json).
+When changing package files, include the corresponding paths and SHA-256 updates
+in your diff. The older inventory under `docs/evidence/AY-13/cross_validation/`
+belongs to the recorded checkout.

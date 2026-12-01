@@ -19,12 +19,12 @@ review; this closeout does not invent another review or hardware result.
   independent reproduction evidence.
 - Retained carrier, mass, workspace, controller-mock and mechanical studies,
   with their original limitations and failed attempts.
-- [Presentation package](../presentation/README.md): editable slides, offline
-  browser presentation/replay, PDF, speaker notes, demo guide and final report.
-- [Contribution record](../presentation/CONTRIBUTIONS.md) grounded in documented
-  roles, repository artifacts and honest authorship boundaries.
+- The original delivery included slides, offline replay, PDF, speaker notes,
+  demo guide and final report. For the current branch, [generate the slides,
+  replay and notes](../README.md#present-the-project) from the retained trial.
+- [Team workstreams](TASK_ALLOCATION.md) and [evidence of completed work](STATUS.md).
 
-- [VS Code execution guide](VSCODE.md): build/test tasks, live demo controls,
+- [VS Code execution guide](demo/VSCODE.md): build/test tasks, live demo controls,
   topic logging, fresh analysis and offline FSM debugging.
 
 ## Scope freeze
@@ -49,6 +49,6 @@ be promised by offline packaging checks.
 ## User-requested presentation extension — 2026-11-16
 
 The user subsequently requested three additional visual scenes with increasing
-layout/coordination complexity. [These scenarios](DEMO_SCENARIOS.md) extend the
+layout/coordination complexity. [These scenarios](demo/DEMO_SCENARIOS.md) extend the
 presentation within visual scope. They do not reopen the deferred physical
 engineering tasks or change the sealed five-trial experiment.

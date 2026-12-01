@@ -22,21 +22,21 @@ case "$command_name" in
       docker inspect --format 'Container: {{.Name}} Running={{.State.Running}} Image={{.Config.Image}}' \
         "${CAMBOT_CONTAINER:-cambot-vscode}" || true
     fi
-    echo 'See docs/VSCODE.md for setup, dependencies and demo order.'
+    echo 'See docs/demo/VSCODE.md for setup, dependencies and demo order.'
     exit 0 ;;
   offline-test|analysis|analyze-run|workspace|presentation) ;;
   build|test|launch|start|cancel|observe|graph|mock-build|mock-test)
     if [[ "${CAMBOT_WORKBENCH_INSIDE:-0}" != 1 ]] && \
        { [[ -n "${CAMBOT_CONTAINER:-}" ]] || [[ ! -f /opt/ros/humble/setup.bash ]]; }; then
       container="${CAMBOT_CONTAINER:-cambot-vscode}"
-      command -v docker >/dev/null || { echo 'Docker/Humble unavailable. Read docs/VSCODE.md.' >&2; exit 2; }
+      command -v docker >/dev/null || { echo 'Docker/Humble unavailable. Read docs/demo/VSCODE.md.' >&2; exit 2; }
       [[ "$(docker inspect --format '{{.State.Running}}' "$container" 2>/dev/null)" == true ]] || {
-        echo "Start the prepared GUI container $container using docs/VSCODE.md first." >&2; exit 2;
+        echo "Start the prepared GUI container $container using docs/demo/VSCODE.md first." >&2; exit 2;
       }
       # Require this exact checkout to be mounted; do not accidentally run an older clone.
       mounted="$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/workspace/CAM-BOT"}}{{.Source}}{{end}}{{end}}' "$container")"
       [[ "$(realpath "$mounted")" == "$root" ]] || {
-        echo 'Container mounts a different checkout; recreate it using docs/VSCODE.md.' >&2; exit 2;
+        echo 'Container mounts a different checkout; recreate it using docs/demo/VSCODE.md.' >&2; exit 2;
       }
       tty_args=()
       [[ ! -t 0 || ! -t 1 ]] || tty_args=(-t)
@@ -112,7 +112,7 @@ case "$command_name" in
     python3 experiments/machine_tending/scripts/analyze_trials.py "$raw" \
       --output "$output/analysis" "${qualify[@]}" | tee "$output/runner.log"
     if [[ "$command_name" == analyze-run ]]; then
-      python3 tools/analyze_demo_motion.py "$raw" --output "$output/motion" \
+      python3 tools/scenarios/analyze_demo_motion.py "$raw" --output "$output/motion" \
         | tee -a "$output/runner.log"
     fi ;;
   workspace)
@@ -123,8 +123,10 @@ case "$command_name" in
       --output "$output/study" | tee "$output/runner.log" ;;
   mock-test)
     new_output mock
-    CAMBOT_RUN_BIMANUAL=1 bash tools/run_ur5_mock_controller.sh "$output/replay" | tee "$output/runner.log" ;;
+    CAMBOT_RUN_BIMANUAL=1 bash tools/controllers/run_ur5_mock_controller.sh "$output/replay" | tee "$output/runner.log" ;;
   presentation)
+    new_output presentation
+    python3 tools/build_presentation.py --output "$output/slides"
     echo 'Open http://127.0.0.1:8765/CAM-BOT.html (Ctrl-C stops the server).'
-    exec python3 -m http.server 8765 --bind 127.0.0.1 --directory "$root/presentation" ;;
+    exec python3 -m http.server 8765 --bind 127.0.0.1 --directory "$output/slides" ;;
 esac

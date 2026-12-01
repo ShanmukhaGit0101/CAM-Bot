@@ -14,14 +14,16 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCUMENTS = [
-    "docs/VSCODE.md",
-    "docs/DEMO_SCENARIOS.md",
+    "docs/demo/VSCODE.md",
+    "docs/demo/DEMO_SCENARIOS.md",
+    "docs/demo/ARM_PRESENTATION.md",
+    "docs/controllers/TASK7_CONTROLLER.md",
+    "docs/controllers/BIMANUAL_MOCK.md",
+    "docs/controllers/CONTROLLER_NEXT_STEPS.md",
     "docs/PROJECT_CLOSEOUT.md",
-    "presentation/README.md",
-    "presentation/DEMO_GUIDE.md",
-    "presentation/FINAL_REPORT.md",
-    "presentation/CONTRIBUTIONS.md",
     "README.md",
+    "CONTRIBUTING.md",
+    "docs/TASK_ALLOCATION.md",
     "docs/STATUS.md",
     "docs/ARCHITECTURE.md",
     "docs/DECISIONS.md",

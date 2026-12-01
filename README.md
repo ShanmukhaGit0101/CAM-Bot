@@ -1,329 +1,202 @@
 # CAM-BOT
 
-**Carrier-assisted Adaptive Manipulation with Bimanual Operational Technology**
+**Carrier-assisted Adaptive Manipulation with Bimanual Operational Technology** simulates CNC machine tending in ROS 2 Humble. A UR5 carries a four-joint bimanual placeholder through five stations.
 
-A ROS 2 Humble prototype for carrier-assisted CNC machine tending. A UR5
-carrier positions a flange-mounted, four-joint dual-arm placeholder; an
-application FSM coordinates visual carrier motion, local motion, workpiece
-state and trial logging.
+**Raw input → staging → machine → output → finished**
 
-![scope](https://img.shields.io/badge/scope-visual%20ROS%20simulation-blue)
-![ros](https://img.shields.io/badge/ROS%202-Humble-blue)
-![license](https://img.shields.io/badge/license-Apache--2.0-green)
+At each target, the coordinator uses live frame transforms (TF) to choose local arm motion or carrier repositioning and logs the decision. Physical grasp, collision-free motion and controller-actuated tending remain unverified.
 
----
+**First visit?** [Start with setup and requirements](#setup-and-requirements). On GitHub, select the `docs/team-onboarding` branch to see this guide.
 
-## The problem
+## Run the demo
 
-The project asks whether a carrier can handle transit between workcell
-stations while a smaller mounted module handles local manipulation. The
-current experiment measures a visual ROS workflow; it does not establish a
-time, energy or throughput advantage over a controlled baseline.
+Open the repository root in VS Code and choose **Terminal → Run Task**, or use Bash from the same directory.
 
-## The approach
-
-CAM-BOT separates global and local motion in a task-level hierarchy:
-
-```text
-                        CAM-BOT
-                           │
-             ┌─────────────┴─────────────┐
-             │                           │
-    Global positioning           Local manipulation
-             │                           │
-      Carrier Arm (CA)           ┌───────┴───────┐
-             │                   │               │
-             │               Left arm        Right arm
-             │                   │               │
-             └──────────┬────────┴───────┬───────┘
-                        │                │
-              Hierarchical task & motion coordination
-                        │
-                 CNC machine tending
-```
-
-**Terminology used throughout this repository:**
-
-| Term | Meaning |
+| VS Code task, in order | Bash equivalent |
 |---|---|
-| **CA** — Carrier Arm | The UR5 that positions the manipulation system |
-| **CF** — Carrier Flange | The coupling between the UR5 wrist and the bimanual module |
-| **BM** — Bimanual Module | The two-arm manipulation system mounted on the flange |
+| `CAM-BOT: 03 Launch RViz (wait for Start)` | `bash tools/workbench.sh launch` |
+| `CAM-BOT: 04 Observe workflow` | `bash tools/workbench.sh observe` |
+| `CAM-BOT: 06 Inspect ROS graph` | `bash tools/workbench.sh graph` |
+| `CAM-BOT: 05 Start one cycle` | `bash tools/workbench.sh start` |
 
-The mounted arms are a **kinematic placeholder**, not a validated grasping
-mechanism. The carrier flange attaches after UR5 `tool0`; five configurable
-stations and a movable visual workpiece are included in the expanded robot
-model. See [architecture](docs/ARCHITECTURE.md) and
-[design decisions](docs/DECISIONS.md).
+Leave Launch running in terminal 1 and Observe in terminal 2. In terminal 3, check that `machine_tending_coordinator` is the **only** publisher on `/joint_states`, then start the cycle. Look for `FINISHED_AT_S5` and the carrier's return HOME. Press Ctrl-C in Launch and Observe before changing scenes.
 
----
+Replace task 03 with **13** (`launch compact`, nearby stations share a carrier pose), **14** (`launch tiered`, stepped heights), or **15** (`launch precision`, tighter reach bounds). [Scenario guide](docs/demo/DEMO_SCENARIOS.md) · [All task names](.vscode/tasks.json)
 
-## Run from VS Code
+## Repository map
 
-Follow [the VS Code execution guide](docs/VSCODE.md). Included tasks build and
-test the core packages, launch RViz, observe/start a coordinated cycle, and
-regenerate analysis into fresh folders. CachyOS uses the prepared Humble container.
+| To work on… | Start here |
+|---|---|
+| Robot geometry and RViz | Edit the [flange and mounted-arm Xacros](src/carrier_description/urdf/). Preserve the UR5 chain through `tool0`. The [arm-view guide](docs/demo/ARM_PRESENTATION.md) explains the mirrored layout and camera. |
+| Stations and scenarios | Edit the [base plan](src/carrier_control/config/machine_tending.json) or the [scenario generator](tools/scenarios/generate_demo_scenarios.py). Rebuild after changing packaged JSON. Station dimensions and visual joint targets are assumptions. S1–S4 controller targets lack validation and S5's is unset. |
+| Workflow and logging | Task steps, coordination, reach checks and trial metrics live in the [control package](src/carrier_control/carrier_control/). [ROS topics and services](docs/INTERFACES.md) |
+| Mechanical models and studies | [CAD-model/](CAD-model/) holds the SolidWorks parts and assemblies, STEP model and JPG previews. [design/](design/) holds candidate geometry, load estimates and clearance studies. The live RViz model comes from the Xacros under [src/](src/). |
+| Mock controllers | The optional [controller testbed](src/carrier_controller_testbed/) exercises controller feedback. Follow its [separate setup](docs/controllers/TASK7_CONTROLLER.md). |
+| Results and project history | [experiments/](experiments/) holds methods and published runs. [Evidence](docs/evidence/) and [verification reports](artifacts/verification/) support the [status matrix](docs/STATUS.md) and [AY ledger](docs/ayush/ledger.json). [Earlier reports](docs/progress/), [waypoints](config/) and [recordings](media/) retain their original paths. |
 
-Three [additional visual scenarios](docs/DEMO_SCENARIOS.md) add compact station
-reuse, stepped heights and tighter proxy tolerances; select tasks 13–15.
+For design rationale, team roles and review conventions, see [decisions](docs/DECISIONS.md), [task allocation](docs/TASK_ALLOCATION.md) and [contributing](CONTRIBUTING.md). [Apache 2.0 license](LICENSE)
+
+## Find trial results
+
+- **Your run.** Launch prints a fresh `.cambot-runs/run.*/` directory. Task 04 saves topic logs in a separate `observers.*` folder. Keep `trials.csv`, `trials.events.jsonl`, `plan.json` and `source-commit.txt` together. In `CAM-BOT: 08 Analyze new trial`, enter the absolute **host** path to the CSV. The Bash equivalent is `bash tools/workbench.sh analyze-run "$csv"`, where `csv` is that host path. See `analysis/` for plots and `motion/` for joint travel.
+- **Published result.** The fixed October experiment recorded **5/5 successful visual cycles**, **19.579117 s** mean cycle time and **25 visual carrier repositions**. Task 09 (`bash tools/workbench.sh analysis`) reproduces the plots in a fresh folder. Keep the sealed captures and plots at their recorded paths. The November layouts have one recorded run each. [October methods and data](experiments/machine_tending/README.md) · [November results](docs/evidence/DELIVERY/scenarios_20261116/README.md)
 
 ## Present the project
 
-Start with the [final presentation package](presentation/README.md): editable
-slides, an offline recorded-event replay, PDF, speaking notes and a one-cycle
-demo guide. The project is closed at its accepted visual-demonstrator scope;
-Tasks 7–15 are deferred extensions, not prerequisites for this delivery. See the
-[scope decision](docs/PROJECT_CLOSEOUT.md).
-
-## Current status
-
-**AY-01–AY-13 are complete for their stated visual ROS 2 Humble scope.**
-The [independent AY-13 review](docs/evidence/AY-13/independent_repeat.md)
-records the clean-checkout replay and reviewer acknowledgement. The
-[status matrix](docs/STATUS.md) is the authoritative task/phase record;
-the [AY evidence ledger](docs/ayush/ledger.json) maps each requirement to
-files, tests, evidence and limits.
-
-The five-trial fixed scenario recorded **5/5 successful visual attempts**,
-with a mean complete-cycle time of **19.579117 s** and **25 completed visual
-carrier repositions** across those attempts. The [raw capture and analysis](experiments/machine_tending/README.md)
-retain all attempts, including preliminary captures kept separate. These
-numbers describe the visual FSM and joint-publication workflow. No UR5
-controller execution, physical grasp, collision-aware planning or real CNC
-operation has been verified. The [G0–G10 build report](artifacts/verification/cambot_build_report.json)
-labels each observed gate and each controller scenario that could not run.
-
----
-
-## Repository layout
-
-```text
-CAM-BOT/
-├── README.md                     ← you are here
-├── LICENSE                       Apache-2.0
-├── CONTRIBUTING.md               contribution conventions
-├── .gitignore
-├── .gitattributes                Git LFS rules for CSV, bags and video
-│
-├── src/
-│   ├── carrier_description/      Xacro model, launch files, RViz config
-│   └── carrier_control/          FSM, coordinator, reachability, logger
-│
-├── config/
-│   └── waypoints.yaml            mirror of installed carrier-control waypoints
-│
-├── docs/
-│   ├── STATUS.md                 ← single source of truth for progress
-│   ├── ROADMAP.md                original six-phase plan
-│   ├── ARCHITECTURE.md           robot chain and runtime topology
-│   ├── DECISIONS.md              design and evidence decisions
-│   ├── ayush/                    AY-01–AY-13 ledger and repeat guide
-│   ├── evidence/                captured checks and runtime logs
-│   ├── progress/
-│   │   ├── phase1-carrier-baseline.md
-│   │   ├── phase2-mass-sensitivity.md
-│   │   └── phase_4.md            historical narrative with caveat
-│   └── reference/               project briefs and supplied material
-│
-├── experiments/
-│   ├── machine_tending/          sealed visual trial data, analysis, plots
-│   └── mass_sensitivity/         archived EXP01–03 data and plots
-│
-├── artifacts/verification/       machine-readable build report
-├── tools/                        capture, validation and report commands
-└── media/                        screencasts (Git LFS)
-```
-
----
-
-## Quick start
-
-**Visual quick-start requirements:** Ubuntu 22.04, ROS 2 Humble, `colcon`,
-`rosdep`, `git-lfs`, RViz and the Universal Robots description package.
-On CachyOS, run the ROS commands inside the `cambot-humble` Ubuntu
-Distrobox. The [clean-checkout guide](docs/ayush/README.md) lists package,
-display and independent-review details.
+Show one live cycle and its trial plot. For an offline talk, complete setup steps 1–2. Task 12 (`bash tools/workbench.sh presentation`) generates the deck and serves it on your own machine. To generate just the files, run the commands below. Open the HTML locally to see recorded events alongside a static RViz image. [Presentation generator](tools/build_presentation.py)
 
 ```bash
-# 1. Clone the published baseline; see the review guide for a repair PR ref
-git clone --branch main https://github.com/voidAyush-tsx/CAM-BOT.git
+deck_dir="$(mktemp -d)/slides"
+.venv/bin/python tools/build_presentation.py --output "$deck_dir"
+printf 'Open %s/CAM-BOT.html\n' "$deck_dir"
+```
+
+## Setup and requirements
+
+For live RViz, use **Bash on a Linux desktop** with the team's patched Docker image or native Ubuntu 22.04/Humble. For analysis or slides alone, complete steps 1–2. VS Code is optional.
+
+### 1. Get the team checkout
+
+You need internet access, a writable folder and permission to install system packages. Install Git, LFS, Python and system certificates for your host:
+
+| Host | One-time prerequisite command |
+|---|---|
+| Ubuntu 22.04 | `sudo apt update && sudo apt install git git-lfs python3-venv python3-pip ca-certificates` |
+| CachyOS | `sudo pacman -S --needed git git-lfs python python-pip ca-certificates` |
+
+Open a terminal in the folder where you keep projects. Use the HTTPS clone command below. If you already have this branch checked out, open that repository root and skip the first two lines. Run all later commands from the root.
+
+```bash
+git clone --branch docs/team-onboarding https://github.com/voidAyush-tsx/CAM-BOT.git
 cd CAM-BOT
+git status --short --branch
+git rev-parse HEAD
 git lfs install --local
 git lfs pull
-git rev-parse HEAD
+git lfs fsck
 ```
 
-The repository default branch is `main`. A Codex checkout named `work` is a
-local task branch, not an authoritative remote branch. Before a repair PR is
-merged, independent reviewers must check out its exact published branch/commit
-and record `git rev-parse HEAD`; cloning `main` does not include pending fixes.
-See the [LFS storage note](docs/GIT_LFS.md) for legacy ordinary Git blobs.
+Check the branch, commit and `Git LFS fsck OK` before using the data. [LFS storage notes](docs/GIT_LFS.md)
 
-On CachyOS, enter `cambot-humble` and return to this checkout before the
-next commands:
+### 2. Prepare host Python
 
 ```bash
-distrobox enter cambot-humble -- bash
-cd /path/to/CAM-BOT
+python3 -m venv .venv
+.venv/bin/python -m pip install -r tools/workbench-requirements.txt
+.venv/bin/python -m pip check
 ```
 
+The [requirements file](tools/workbench-requirements.txt) pins or bounds NumPy, SciPy, Matplotlib, PyYAML and python-pptx. The workbench selects this venv for analysis. Leave it deactivated in ROS terminals.
+
+### 3. Prepare one ROS environment
+
+<details>
+<summary><strong>Docker on Linux — team RViz environment</strong></summary>
+
+Install Docker Engine, Buildx and the display utilities for your desktop:
+
+- **CachyOS:** `sudo pacman -S --needed docker docker-buildx xorg-xhost`. For Wayland, also install `xorg-xwayland`.
+- **Ubuntu:** Follow [Docker Engine installation](https://docs.docker.com/engine/install/ubuntu/) including the Buildx plugin. Install `xhost` with `sudo apt install x11-xserver-utils`. For Wayland, also install `xwayland`.
+
+Start Docker with `sudo systemctl start docker`. Run `docker info` as the same user who will launch VS Code. If it reports a socket permission error, have your administrator enable Docker access for that account, then sign out and back in before retrying. [Docker user setup](https://docs.docker.com/engine/install/linux-postinstall/)
+
+Run this **in a desktop terminal**. Building a missing image requires a readable system CA bundle and access to Docker Hub, GitHub and the Ubuntu and ROS package mirrors. [Image recipe and pinned RViz patch](docs/CLOUD_HUMBLE.md)
+
+On x86-64, if the Ubuntu archive times out on your network, set `export UBUNTU_MIRROR=https://mirrors.mit.edu/ubuntu` before the block, or use a reachable Ubuntu mirror carrying Jammy updates and security packages. APT verifies the signed package indexes.
+
 ```bash
-# 2. Install dependencies in Ubuntu/ROS 2 Humble
+(
+  set -e
+  docker info --format '{{.ServerVersion}}'
+  docker buildx version
+  test -n "${DISPLAY:-}" && test -d /tmp/.X11-unix || { echo 'Open a graphical desktop terminal'; exit 1; }
+  if ! docker image inspect cambot-humble:ay13-reproducible >/dev/null 2>&1; then
+    ca_bundle=/etc/ssl/certs/ca-certificates.crt
+    test -r "$ca_bundle" || ca_bundle=/etc/ssl/cert.pem
+    test -r "$ca_bundle"
+    docker buildx build --load -f tools/cloud/Dockerfile.humble --build-arg UBUNTU_MIRROR \
+      --secret "id=ca,src=$ca_bundle" -t cambot-humble:ay13-reproducible .
+  fi
+)
+```
+
+**Existing container?** Check its image, mount and `DISPLAY` with `docker inspect cambot-vscode`. If they match, rerun the `xhost` command and use `docker start cambot-vscode`. If they differ, follow the [replacement instructions](docs/demo/VSCODE.md). On hosts with native Humble too, export `CAMBOT_CONTAINER=cambot-vscode` in each shell and before starting VS Code to select Docker.
+
+**New container?** Create it once. The mounts share the display and checkout. The matching user ID keeps build outputs writable.
+
+```bash
+xhost "+SI:localuser:$(id -un)" &&
+docker run -d --pull=never --name cambot-vscode \
+  --user "$(id -u):$(id -g)" -w /workspace/CAM-BOT \
+  --mount "type=bind,src=$(pwd -P),dst=/workspace/CAM-BOT" \
+  --mount type=bind,src=/tmp/.X11-unix,dst=/tmp/.X11-unix,readonly \
+  -e DISPLAY="$DISPLAY" -e HOME=/tmp/cambot-vscode-home \
+  -e QT_QPA_PLATFORM=xcb -e QT_X11_NO_MITSHM=1 -e LIBGL_ALWAYS_SOFTWARE=1 \
+  -e ROS_DOMAIN_ID=109 -e ROS_LOCALHOST_ONLY=1 \
+  cambot-humble:ay13-reproducible bash -c 'mkdir -p "$HOME" && exec sleep infinity'
+```
+
+</details>
+
+<details>
+<summary><strong>Native Ubuntu 22.04 — ROS 2 Humble</strong></summary>
+
+Use Ubuntu **22.04 (Jammy)** with a UTF-8 locale. Check `locale charmap` for `UTF-8`. On a fresh installation, enable Universe, install the ROS repository configuration and apply Ubuntu's pending system updates before installing ROS. If `apt-cache policy ros-humble-desktop` already shows a candidate, skip the repository setup block. [Official Humble installation and locale instructions](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html)
+
+```bash
+(
+  set -e
+  . /etc/os-release
+  test "${VERSION_CODENAME:-}" = jammy
+  sudo apt update
+  sudo apt install software-properties-common curl ca-certificates
+  sudo add-apt-repository -y universe
+  release_url="$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/ros-infrastructure/ros-apt-source/releases/latest)"
+  version="${release_url##*/}"
+  deb="$(mktemp -d)/ros2-apt-source.deb"
+  curl -fL "https://github.com/ros-infrastructure/ros-apt-source/releases/download/$version/ros2-apt-source_${version}.jammy_all.deb" -o "$deb"
+  sudo dpkg -i "$deb"
+  sudo apt update
+  apt-cache policy ros-humble-desktop
+)
+```
+
+Once apt lists a candidate, run the following from this checkout. In a prepared Humble Distrobox, run these ROS commands inside the box with a working display.
+
+```bash
+sudo apt update
+sudo apt install ros-humble-desktop ros-dev-tools liburdfdom-tools
 set +u
 source /opt/ros/humble/setup.bash
-rosdep install --from-paths src --ignore-src -r -y
-
-# 3. Build only the live packages; archived trial snapshots duplicate names
-colcon build --base-paths src --symlink-install --packages-select carrier_description carrier_control
-export COLCON_TRACE=
-set +u
-source install/setup.bash
-set -u
-colcon test --base-paths src --packages-select carrier_description carrier_control
-colcon test-result --verbose
+if [ ! -f /etc/ros/rosdep/sources.list.d/20-default.list ]; then sudo rosdep init; fi
+rosdep update
+rosdep install --from-paths src/carrier_description src/carrier_control --ignore-src --rosdistro humble -y
+ros2 pkg prefix rviz2
+ros2 pkg prefix ur_description
 ```
 
-On a Wayland/niri desktop, set `QT_QPA_PLATFORM=xcb` and
-`LIBGL_ALWAYS_SOFTWARE=1` before launching RViz.
+Rosdep installs the two packages' declared ROS, Xacro, TF, message and test dependencies. Use a desktop terminal with `DISPLAY` set. On Wayland/niri use `QT_QPA_PLATFORM=xcb` and `LIBGL_ALWAYS_SOFTWARE=1` (the demo wrapper sets these defaults). The Docker route includes the project's verified RViz shutdown patch.
 
-**Run one integrated visual cycle:**
+</details>
+
+### 4. Build, test and run one cycle
+
+Run VS Code tasks 00, 01 and 02 or the commands below. Build uses `colcon build --base-paths src` because archived trials contain duplicate packages.
 
 ```bash
-demo_output="$(mktemp -d /tmp/cambot-demo.XXXXXX)"
-ros2 launch carrier_description dual_arm_demo.launch.py \
-  auto_start:=true enable_coordination:=true trial_count:=1 visual_time_scale:=1.0 \
-  results_file:="$demo_output/trials.csv"
+bash tools/workbench.sh doctor
+bash tools/workbench.sh build
+bash tools/workbench.sh test
 ```
 
-The launch starts `robot_state_publisher`, one authoritative visual
-`/joint_states` publisher (`machine_tending_coordinator`), workpiece/task
-topics, the trial logger and RViz. It runs the visual cycle automatically;
-stop RViz/launch with Ctrl-C after observing the terminal result. The task
-states are:
+Expect **two packages finished**, zero package test failures or errors, and `AY-13 DOC CHECK PASS`. Task 02 reports skipped tests separately. On the host, run `bash tools/workbench.sh offline-test` (task 11) to check the analysis tools and documentation using the Python environment from step 2.
 
-```text
-HOME → PICK_RAW → STAGE → LOAD_MACHINE → MACHINE_DWELL
-     → UNLOAD_MACHINE → PLACE_FINISHED → HOME
-```
+Now [run the demo](#run-the-demo). If Launch reports a missing scenario JSON, rebuild this checkout. If the ROS domain is occupied, stop your previous Launch and Observe terminals. Use the same unused `ROS_DOMAIN_ID` everywhere if you change the default of 109.
 
-The five stations are S1 raw, S2 staging, S3 machine, S4 output and S5
-finished; a successful visual cycle leaves the workpiece at
-`FINISHED_AT_S5`. For manual start, launch with `auto_start:=false` and
-call `ros2 service call /machine_tending_coordinator/start std_srvs/srv/Trigger "{}"`
-from another sourced terminal. See [interfaces](docs/INTERFACES.md) for reset
-and cancellation.
-
-`dual_arm_cycle` is a separate Phase 4 viewer and is not launched with this
-FSM. The visual system publishes assumed joint positions; it does not command
-an actuator, run Gazebo physics or verify a grasp.
-
-The separate `machine_tending_controller.launch.py` entry point requires a
-selected controller bring-up file and validated named station targets. The
-supplied plan fails that gate: S1–S4 are not controller validated and S5 has
-no taught carrier target. Controller execution is therefore unverified.
-
-The installed [machine-tending configuration](src/carrier_control/config/machine_tending.json)
-is the single station/workspace source. Its poses and dimensions are
-**visual simulation assumptions in metres/radians**, not surveyed cell
-geometry. Both launch modes render station frames and visual targets from it.
-
----
-
-## Waypoints
-
-The legacy machine-shop joint cycle reads taught UR5 configurations from the
-installed [waypoint file](src/carrier_control/config/waypoints.yaml). The root
-[waypoint mirror](config/waypoints.yaml) supports older documentation.
-
-| Station | Purpose |
-|---|---|
-| HOME | Standby configuration |
-| P1–P4 | Historical machine-shop waypoints; not validated for S1–S5 |
-
-The Phase 1 record describes teaching P1–P4 in MoveIt's RViz interface; see
-[historical baseline](docs/progress/phase1-carrier-baseline.md). The five
-newer machine-tending stations have separate `visual_carrier_joints` in
-[machine_tending.json](src/carrier_control/config/machine_tending.json).
-These were calibrated for the RViz workcell, while their
-`controller_validated` flags remain false. The S5 controller target is
-unset.
-
-The coordinator checks both placeholder arms against a configured geometric
-workspace proxy using live TF. It can select `LOCAL_MANIPULATION` or a
-visual `CARRIER_REPOSITION`, then recheck the target after the final carrier
-TF is observed. This is neither IK nor collision checking. See
-[interfaces](docs/INTERFACES.md) and [validation](docs/VALIDATION.md).
-
----
-
-## Experiments
-
-The [AY-10 visual experiment](experiments/machine_tending/README.md) contains
-five reset-verified attempts in one fixed scenario, all successful. Its
-[raw trial CSV](experiments/machine_tending/runs/ay10-visual-20261015-03/raw/trials.csv),
-[event JSONL](experiments/machine_tending/runs/ay10-visual-20261015-03/raw/trials.events.jsonl),
-[rosbag](experiments/machine_tending/runs/ay10-visual-20261015-03/raw/visual_rosbag/metadata.yaml)
-and [RViz screenshot](experiments/machine_tending/runs/ay10-visual-20261015-03/raw/rviz_runtime.png)
-are retained with configuration/source hashes. Preliminary captures are
-preserved separately and are not pooled into the five-trial summary.
-
-AY-11 measures from the first `PICK_RAW` action through completion of final
-`HOME` using node monotonic timestamps. AY-12 derives the
-[per-trial table](experiments/machine_tending/runs/ay10-visual-20261015-03/raw_analysis/trials.csv),
-[summary](experiments/machine_tending/runs/ay10-visual-20261015-03/raw_analysis/summary.csv),
-[cycle-time plot](experiments/machine_tending/runs/ay10-visual-20261015-03/raw_analysis/cycle_time_by_trial.png),
-[outcome plot](experiments/machine_tending/runs/ay10-visual-20261015-03/raw_analysis/trial_outcomes.png)
-and [reposition plot](experiments/machine_tending/runs/ay10-visual-20261015-03/raw_analysis/carrier_repositions_by_trial.png)
-from that sealed data. Recreate them in a new directory with:
+For task 08, replace the container prefix `/workspace/CAM-BOT/` with your host checkout path. After stopping Launch and Observe, check for an empty node list, stop the Docker container and revoke display access.
 
 ```bash
-analysis_output="$(mktemp -d /tmp/cambot-analysis.XXXXXX)"
-python3 experiments/machine_tending/scripts/analyze_trials.py \
-  experiments/machine_tending/runs/ay10-visual-20261015-03/raw/trials.csv \
-  --output "$analysis_output" --qualify
+docker exec -e ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-109}" cambot-vscode /cambot_entrypoint.sh ros2 node list --no-daemon
+docker stop cambot-vscode
+xhost "-SI:localuser:$(id -un)"
 ```
-
-Use a new output directory for each regeneration. Compare numerical results
-and tables first: Matplotlib, fonts and rendering-library versions can change
-PNG bytes without changing the numerical results. The original renderer used
-Matplotlib 3.5.1; never overwrite published plots to force a byte match.
-
-The [cross-validation record](docs/evidence/AY-13/cross_validation/README.md)
-reports a passing scoped Humble build, 48 regression tests, 59 package tests
-(two skips), 14 analysis tests and a clean-shutdown live visual probe.
-Descriptions of carrier moves here count **visual joint publications**, not
-controller action results. All runtime/end-to-end/actuation/grasp verification
-flags remain false for the measured visual dataset. Comparisons with a
-controlled baseline have not been run.
-
-The separate mass-sensitivity archive contains three 10% UR5 link-mass
-perturbations and recorded joint-trajectory statistics:
-
-| ID | Link | Baseline | Perturbed |
-|---|---|---|---|
-| EXP01 | Upper arm | 8.3930 kg | 9.2323 kg |
-| EXP02 | Forearm | 2.3300 kg | 2.5630 kg |
-| EXP03 | Shoulder | 3.7000 kg | 4.0700 kg |
-
-Read its [methods and limitations](experiments/mass_sensitivity/README.md)
-before interpreting the derived acceleration values.
-
----
-
-## Team
-
-**CAM-BOT — TOPS Programme 2026**
-
-| Member | Workstream |
-|---|---|
-| Shannu | Manipulator kinematics & control |
-| Tanmay | Mechanical & carrier design |
-| Ayush | Software, simulation & digital systems |
-
-See [`docs/TASK_ALLOCATION.md`](docs/TASK_ALLOCATION.md).
-
----
-
-## License
-
-Apache License 2.0 — see [`LICENSE`](LICENSE).
