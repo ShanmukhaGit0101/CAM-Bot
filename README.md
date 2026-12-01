@@ -6,7 +6,7 @@
 
 At each target, the coordinator uses live frame transforms (TF) to choose local arm motion or carrier repositioning and logs the decision. Physical grasp, collision-free motion and controller-actuated tending remain unverified.
 
-**New checkout?** Start with [setup and requirements](#setup-and-requirements).
+**First visit?** [Start with setup and requirements](#setup-and-requirements). On GitHub, select the `docs/team-onboarding` branch to see this guide.
 
 ## Run the demo
 
@@ -43,7 +43,7 @@ For design rationale, team roles and review conventions, see [decisions](docs/DE
 
 ## Present the project
 
-Show one live cycle and its trial plot. For an offline talk, complete setup steps 1–2 and generate the HTML replay, PowerPoint and speaker notes. Open the HTML locally to see recorded events alongside a static RViz image. [Presentation generator](tools/build_presentation.py)
+Show one live cycle and its trial plot. For an offline talk, complete setup steps 1–2. Task 12 (`bash tools/workbench.sh presentation`) generates the deck and serves it on your own machine. To generate just the files, run the commands below. Open the HTML locally to see recorded events alongside a static RViz image. [Presentation generator](tools/build_presentation.py)
 
 ```bash
 deck_dir="$(mktemp -d)/slides"
@@ -55,16 +55,16 @@ printf 'Open %s/CAM-BOT.html\n' "$deck_dir"
 
 For live RViz, use **Bash on a Linux desktop** with the team's patched Docker image or native Ubuntu 22.04/Humble. For analysis or slides alone, complete steps 1–2. VS Code is optional.
 
-### 1. Get the private checkout
+### 1. Get the team checkout
 
-You need access to the private repository, internet and a writable checkout. Install Git, LFS, Python and system certificates for your host:
+You need internet access, a writable folder and permission to install system packages. Install Git, LFS, Python and system certificates for your host:
 
 | Host | One-time prerequisite command |
 |---|---|
 | Ubuntu 22.04 | `sudo apt update && sudo apt install git git-lfs python3-venv python3-pip ca-certificates` |
 | CachyOS | `sudo pacman -S --needed git git-lfs python python-pip ca-certificates` |
 
-Clone with your GitHub credentials or configured SSH URL. In an existing checkout, skip the first two lines. Run subsequent commands from the repository root.
+Open a terminal in the folder where you keep projects. Use the HTTPS clone command below. If you already have this branch checked out, open that repository root and skip the first two lines. Run all later commands from the root.
 
 ```bash
 git clone --branch docs/team-onboarding https://github.com/voidAyush-tsx/CAM-BOT.git
@@ -93,7 +93,12 @@ The [requirements file](tools/workbench-requirements.txt) pins or bounds NumPy, 
 <details>
 <summary><strong>Docker on Linux — team RViz environment</strong></summary>
 
-Install Docker Engine, Buildx and `xhost` with X11 or XWayland. On CachyOS, install `docker docker-buildx xorg-xhost` with pacman and add `xorg-xwayland` on Wayland. Start Docker with `sudo systemctl start docker` and verify daemon access as your regular user. [Docker installation on Ubuntu](https://docs.docker.com/engine/install/ubuntu/)
+Install Docker Engine, Buildx and the display utilities for your desktop:
+
+- **CachyOS:** `sudo pacman -S --needed docker docker-buildx xorg-xhost`. For Wayland, also install `xorg-xwayland`.
+- **Ubuntu:** Follow [Docker Engine installation](https://docs.docker.com/engine/install/ubuntu/) including the Buildx plugin. Install `xhost` with `sudo apt install x11-xserver-utils`. For Wayland, also install `xwayland`.
+
+Start Docker with `sudo systemctl start docker`. Run `docker info` as the same user who will launch VS Code. If it reports a socket permission error, have your administrator enable Docker access for that account, then sign out and back in before retrying. [Docker user setup](https://docs.docker.com/engine/install/linux-postinstall/)
 
 Run this **in a desktop terminal**. Building a missing image requires a readable system CA bundle and access to Docker Hub, GitHub and the Ubuntu and ROS package mirrors. [Image recipe and pinned RViz patch](docs/CLOUD_HUMBLE.md)
 
@@ -134,7 +139,27 @@ docker run -d --pull=never --name cambot-vscode \
 <details>
 <summary><strong>Native Ubuntu 22.04 — ROS 2 Humble</strong></summary>
 
-On Jammy, follow the official instructions for a UTF-8 locale, Universe, the signed ROS apt repository and system updates. Install the Desktop and development packages. On a prepared Humble Distrobox, run the ROS commands inside the box with this checkout and a working display. [ROS 2 Humble installation](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html)
+Use Ubuntu **22.04 (Jammy)** with a UTF-8 locale. Check `locale charmap` for `UTF-8`. On a fresh installation, enable Universe, install the ROS repository configuration and apply Ubuntu's pending system updates before installing ROS. If `apt-cache policy ros-humble-desktop` already shows a candidate, skip the repository setup block. [Official Humble installation and locale instructions](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html)
+
+```bash
+(
+  set -e
+  . /etc/os-release
+  test "${VERSION_CODENAME:-}" = jammy
+  sudo apt update
+  sudo apt install software-properties-common curl ca-certificates
+  sudo add-apt-repository -y universe
+  release_url="$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/ros-infrastructure/ros-apt-source/releases/latest)"
+  version="${release_url##*/}"
+  deb="$(mktemp -d)/ros2-apt-source.deb"
+  curl -fL "https://github.com/ros-infrastructure/ros-apt-source/releases/download/$version/ros2-apt-source_${version}.jammy_all.deb" -o "$deb"
+  sudo dpkg -i "$deb"
+  sudo apt update
+  apt-cache policy ros-humble-desktop
+)
+```
+
+Once apt lists a candidate, run the following from this checkout. In a prepared Humble Distrobox, run these ROS commands inside the box with a working display.
 
 ```bash
 sudo apt update
@@ -162,19 +187,7 @@ bash tools/workbench.sh build
 bash tools/workbench.sh test
 ```
 
-Expect **two packages finished**. Task 02 prints the ROS test totals. **Known branch issue.** Tasks 02 and 11 still check for the retired `presentation/README.md`. If the package tests pass and only this documentation check fails, proceed to the demo. Investigate any package failure first.
-
-To check the packages independently, open a native Humble terminal at the repository root or enter the running container with `docker exec -it -w /workspace/CAM-BOT cambot-vscode /cambot_entrypoint.sh bash`. Run:
-
-```bash
-set +u
-source /opt/ros/humble/setup.bash
-source install/setup.bash
-colcon test --base-paths src --return-code-on-test-failure --packages-select carrier_description carrier_control
-colcon test-result --verbose
-```
-
-If you entered the container, type `exit` to return to the host.
+Expect **two packages finished**, zero package test failures or errors, and `AY-13 DOC CHECK PASS`. Task 02 reports skipped tests separately. On the host, run `bash tools/workbench.sh offline-test` (task 11) to check the analysis tools and documentation using the Python environment from step 2.
 
 Now [run the demo](#run-the-demo). If Launch reports a missing scenario JSON, rebuild this checkout. If the ROS domain is occupied, stop your previous Launch and Observe terminals. Use the same unused `ROS_DOMAIN_ID` everywhere if you change the default of 109.
 

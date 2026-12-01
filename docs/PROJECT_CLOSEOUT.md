@@ -19,10 +19,10 @@ review; this closeout does not invent another review or hardware result.
   independent reproduction evidence.
 - Retained carrier, mass, workspace, controller-mock and mechanical studies,
   with their original limitations and failed attempts.
-- [Presentation package](../presentation/README.md): editable slides, offline
-  browser presentation/replay, PDF, speaker notes, demo guide and final report.
-- [Contribution record](../presentation/CONTRIBUTIONS.md) grounded in documented
-  roles, repository artifacts and honest authorship boundaries.
+- The original delivery included slides, offline replay, PDF, speaker notes,
+  demo guide and final report. For the current branch, [generate the slides,
+  replay and notes](../README.md#present-the-project) from the retained trial.
+- [Team workstreams](TASK_ALLOCATION.md) and [evidence of completed work](STATUS.md).
 
 - [VS Code execution guide](demo/VSCODE.md): build/test tasks, live demo controls,
   topic logging, fresh analysis and offline FSM debugging.

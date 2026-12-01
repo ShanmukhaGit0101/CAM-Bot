@@ -14,7 +14,7 @@ case "$scenario" in original|compact|tiered|precision) ;; *) echo "Unknown scena
 case "$mode" in launch|start|cancel) ;; *) echo 'Unknown command; use --help' >&2; exit 2 ;; esac
 [[ -f /opt/ros/humble/setup.bash && -f "$root/install/setup.bash" ]] || {
   echo 'Use the prepared Humble environment and build the two core packages first.' >&2
-  echo "Offline presentation: $root/presentation/CAM-BOT.html" >&2
+  echo 'For an offline presentation, see “Present the project” in README.md.' >&2
   exit 2
 }
 source /opt/ros/humble/setup.bash

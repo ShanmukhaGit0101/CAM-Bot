@@ -1,8 +1,8 @@
 # CAMBOT — Task Allocation
 
-This is the historical workstream plan. Its unchecked lists are not the final
-completion matrix. Use [STATUS.md](STATUS.md) and the
-[final contribution record](../presentation/CONTRIBUTIONS.md) for presentation.
+This is the historical workstream plan. For demonstrated results and their
+evidence, see [STATUS.md](STATUS.md). For the live demo and slides, see
+[Present the project](../README.md#present-the-project).
 
 Work is split into parallel workstreams so mechanical design, manipulator
 modelling, software, and integration can progress simultaneously.

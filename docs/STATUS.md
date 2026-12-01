@@ -2,7 +2,7 @@
 
 Updated 2026-11-16 (Asia/Calcutta). **Final delivery: COMPLETE within the accepted
 visual-demonstrator scope; presentation package prepared.** See
-[project closeout](PROJECT_CLOSEOUT.md) and [presentation](../presentation/README.md). This is the only project status matrix. Each AY record,
+[project closeout](PROJECT_CLOSEOUT.md) and [presentation instructions](../README.md#present-the-project). This is the only project status matrix. Each AY record,
 including prior state, options, exact files, commands, results, limitations and
 next action, is in the [versioned evidence ledger](ayush/ledger.json).
 The [2026-11-05 documentation repair](evidence/AY-13/reproducibility_repair.md)
@@ -111,7 +111,7 @@ A separate STEP round-trip confirmed 14 valid solids. A discrete nonadjacent-mod
 The original reference-based concept and accepted ROS implementation are
 unchanged; no ROS or physical replay is claimed for the new CAD prototype.
 The final presentation package and [VS Code execution workflow](demo/VSCODE.md) are
-prepared on `feat/sda20-cad-assessment`. [New execution checks](../presentation/execution-verification.md)
+prepared on `feat/sda20-cad-assessment`. [Retained execution checks](evidence/DELIVERY/execution_20261115/verification.json)
 pass core builds/tests, analysis regeneration and all 15 optional mock protocol
 cases; the existing accepted record remains the GUI demonstration baseline.
 The [arm presentation view](demo/ARM_PRESENTATION.md) adds clearer display geometry

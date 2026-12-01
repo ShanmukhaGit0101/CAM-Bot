@@ -125,6 +125,8 @@ case "$command_name" in
     new_output mock
     CAMBOT_RUN_BIMANUAL=1 bash tools/controllers/run_ur5_mock_controller.sh "$output/replay" | tee "$output/runner.log" ;;
   presentation)
+    new_output presentation
+    python3 tools/build_presentation.py --output "$output/slides"
     echo 'Open http://127.0.0.1:8765/CAM-BOT.html (Ctrl-C stops the server).'
-    exec python3 -m http.server 8765 --bind 127.0.0.1 --directory "$root/presentation" ;;
+    exec python3 -m http.server 8765 --bind 127.0.0.1 --directory "$output/slides" ;;
 esac
