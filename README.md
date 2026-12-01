@@ -102,6 +102,8 @@ Start Docker with `sudo systemctl start docker`. Run `docker info` as the same u
 
 Run this **in a desktop terminal**. Building a missing image requires a readable system CA bundle and access to Docker Hub, GitHub and the Ubuntu and ROS package mirrors. [Image recipe and pinned RViz patch](docs/CLOUD_HUMBLE.md)
 
+On x86-64, if the Ubuntu archive times out on your network, set `export UBUNTU_MIRROR=https://mirrors.mit.edu/ubuntu` before the block, or use a reachable Ubuntu mirror carrying Jammy updates and security packages. APT verifies the signed package indexes.
+
 ```bash
 (
   set -e
@@ -112,7 +114,7 @@ Run this **in a desktop terminal**. Building a missing image requires a readable
     ca_bundle=/etc/ssl/certs/ca-certificates.crt
     test -r "$ca_bundle" || ca_bundle=/etc/ssl/cert.pem
     test -r "$ca_bundle"
-    docker buildx build --load -f tools/cloud/Dockerfile.humble \
+    docker buildx build --load -f tools/cloud/Dockerfile.humble --build-arg UBUNTU_MIRROR \
       --secret "id=ca,src=$ca_bundle" -t cambot-humble:ay13-reproducible .
   fi
 )

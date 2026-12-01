@@ -1,6 +1,11 @@
 FROM ros:humble-ros-base-jammy@sha256:d9bcf2e6f72df127fdee07048c2e87b1b4b9a59a74af0592f4489fc2844aa855 AS runtime
-RUN --mount=type=secret,id=ca,required=true \
-    apt-get -o Acquire::https::CaInfo=/run/secrets/ca update && \
+ARG UBUNTU_MIRROR
+# APT downloads as _apt. The CA certificate bundle must be readable by that user.
+RUN --mount=type=secret,id=ca,required=true,mode=0444 \
+    if [ -n "$UBUNTU_MIRROR" ]; then \
+        sed -i -E "s#http://(archive\.ubuntu\.com|security\.ubuntu\.com)/ubuntu#${UBUNTU_MIRROR%/}#g" /etc/apt/sources.list; \
+    fi && \
+    apt-get -o APT::Update::Error-Mode=any -o Acquire::https::CaInfo=/run/secrets/ca update && \
     DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::https::CaInfo=/run/secrets/ca install -y --no-install-recommends \
     ros-humble-ur-description ros-humble-moveit-msgs ros-humble-control-msgs \
     ros-humble-robot-state-publisher ros-humble-joint-state-publisher-gui \
