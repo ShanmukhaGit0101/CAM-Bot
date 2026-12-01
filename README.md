@@ -30,7 +30,8 @@ Replace task 03 with **13** (`launch compact`, nearby stations share a carrier p
 | Robot geometry and RViz | Edit the [flange and mounted-arm Xacros](src/carrier_description/urdf/). Preserve the UR5 chain through `tool0`. The [arm-view guide](docs/demo/ARM_PRESENTATION.md) explains the mirrored layout and camera. |
 | Stations and scenarios | Edit the [base plan](src/carrier_control/config/machine_tending.json) or the [scenario generator](tools/scenarios/generate_demo_scenarios.py). Rebuild after changing packaged JSON. Station dimensions and visual joint targets are assumptions. S1–S4 controller targets lack validation and S5's is unset. |
 | Workflow and logging | Task steps, coordination, reach checks and trial metrics live in the [control package](src/carrier_control/carrier_control/). [ROS topics and services](docs/INTERFACES.md) |
-| Design studies and mock controllers | [design/](design/) holds candidate geometry, loads and clearance studies. The optional [controller testbed](src/carrier_controller_testbed/) has its own [setup and probes](docs/controllers/TASK7_CONTROLLER.md). The live demo loads the ROS packages under [src/](src/). |
+| Mechanical models and studies | [CAD-model/](CAD-model/) holds the SolidWorks parts and assemblies, STEP model and JPG previews. [design/](design/) holds candidate geometry, load estimates and clearance studies. The live RViz model comes from the Xacros under [src/](src/). |
+| Mock controllers | The optional [controller testbed](src/carrier_controller_testbed/) exercises controller feedback. Follow its [separate setup](docs/controllers/TASK7_CONTROLLER.md). |
 | Results and project history | [experiments/](experiments/) holds methods and published runs. [Evidence](docs/evidence/) and [verification reports](artifacts/verification/) support the [status matrix](docs/STATUS.md) and [AY ledger](docs/ayush/ledger.json). [Earlier reports](docs/progress/), [waypoints](config/) and [recordings](media/) retain their original paths. |
 
 For design rationale, team roles and review conventions, see [decisions](docs/DECISIONS.md), [task allocation](docs/TASK_ALLOCATION.md) and [contributing](CONTRIBUTING.md). [Apache 2.0 license](LICENSE)
@@ -56,7 +57,12 @@ For live RViz, use **Bash on a Linux desktop** with the team's patched Docker im
 
 ### 1. Get the private checkout
 
-You need private GitHub access, internet, a writable checkout, Git LFS and Python 3 with `venv` and pip. On Ubuntu install `git git-lfs python3-venv python3-pip ca-certificates` with apt. On CachyOS install `git git-lfs python python-pip ca-certificates` with pacman.
+You need access to the private repository, internet and a writable checkout. Install Git, LFS, Python and system certificates for your host:
+
+| Host | One-time prerequisite command |
+|---|---|
+| Ubuntu 22.04 | `sudo apt update && sudo apt install git git-lfs python3-venv python3-pip ca-certificates` |
+| CachyOS | `sudo pacman -S --needed git git-lfs python python-pip ca-certificates` |
 
 Clone with your GitHub credentials or configured SSH URL. In an existing checkout, skip the first two lines. Run subsequent commands from the repository root.
 
