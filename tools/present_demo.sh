@@ -14,7 +14,7 @@ case "$scenario" in original|compact|tiered|precision) ;; *) echo "Unknown scena
 case "$mode" in launch|start|cancel) ;; *) echo 'Unknown command; use --help' >&2; exit 2 ;; esac
 [[ -f /opt/ros/humble/setup.bash && -f "$root/install/setup.bash" ]] || {
   echo 'Use the prepared Humble environment and build the two core packages first.' >&2
-  echo "Offline presentation: $root/presentation/CAM-BOT.html" >&2
+  echo 'For an offline presentation, see “Present the project” in README.md.' >&2
   exit 2
 }
 source /opt/ros/humble/setup.bash
@@ -33,7 +33,7 @@ ros2 pkg prefix rviz2 >/dev/null 2>&1 || {
   exit 2
 }
 [[ -n "${DISPLAY:-}" ]] || {
-  echo 'DISPLAY is unset. Configure GUI forwarding using docs/VSCODE.md.' >&2
+  echo 'DISPLAY is unset. Configure GUI forwarding using docs/demo/VSCODE.md.' >&2
   exit 2
 }
 nodes="$(ros2 node list --no-daemon)"

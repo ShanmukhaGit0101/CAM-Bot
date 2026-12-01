@@ -6,7 +6,7 @@ import unittest
 
 import numpy as np
 
-from tools.generate_demo_scenarios import generate, MODEL, SOURCE
+from tools.scenarios.generate_demo_scenarios import generate, MODEL, SOURCE
 from tools.analyze_workspace import Chain, proxy_margins
 from carrier_control.visual_motion import swapped_arm_plan
 from carrier_control.workcell_model import target_world_xyz

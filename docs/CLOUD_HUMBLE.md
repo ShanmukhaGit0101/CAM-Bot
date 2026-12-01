@@ -35,14 +35,16 @@ docker buildx build --load -f tools/cloud/Dockerfile.humble \
 ```
 
 The base image digest and RViz source revision are pinned. The Dockerfile
-fetches `ros2/rviz` commit `4e2b27b7561da7eb03fbc7e92a74d4b3f1e0b054`
-(Humble 11.2.29), applies the tracked
+fetches `ros2/rviz` commit `cca7690a411f79e0684bad850cdc328b74062e36`
+(Humble 11.2.30), applies the tracked
 [timer-stop patch](../tools/cloud/rviz-stop-render-on-close.patch), and builds
 only `rviz_common` into `/opt/cambot/rviz`. The patch stops rendering before
 window closure after ROS shutdown. It leaves the apt installation intact.
 The build rejects a different installed RViz common/2/default-plugins version
 so an ABI change requires review. Other apt dependencies can advance; this is
 a pinned source repair, not a claim of byte-identical images across dates.
+
+The archived AY-13 acceptance used RViz 11.2.29. For the three checked RViz packages, the upstream 11.2.30 tag changes only version metadata and changelogs. The shutdown patch applies to the same source lines.
 
 The final image contains the upstream license, patch, source revision,
 package versions and library SHA-256 under
