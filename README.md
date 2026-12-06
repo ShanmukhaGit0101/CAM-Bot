@@ -6,22 +6,40 @@
 
 At each target, the coordinator uses live frame transforms (TF) to choose local arm motion or carrier repositioning and logs the decision. Physical grasp, collision-free motion and controller-actuated tending remain unverified.
 
-**First visit?** [Start with setup and requirements](#setup-and-requirements). On GitHub, select the `docs/team-onboarding` branch to see this guide.
+**First visit?** [Start with setup and requirements](#setup-and-requirements). On CachyOS, follow the [fish and niri setup](#cachyos-with-fish-and-niri).
 
 ## Run the demo
 
-Open the repository root in VS Code and choose **Terminal → Run Task**, or use Bash from the same directory.
+Open the repository root in VS Code and choose **Terminal → Run Task**. The terminal commands below work from fish or Bash. For a previously set up Docker container, follow [Restart a later session](#restart-a-later-session) first.
 
-| VS Code task, in order | Bash equivalent |
+Choose one launch task for the scene you want and leave its terminal running.
+
+| VS Code launch task | Terminal command |
 |---|---|
-| `CAM-BOT: 03 Launch RViz (wait for Start)` | `bash tools/workbench.sh launch` |
-| `CAM-BOT: 04 Observe workflow` | `bash tools/workbench.sh observe` |
-| `CAM-BOT: 06 Inspect ROS graph` | `bash tools/workbench.sh graph` |
-| `CAM-BOT: 05 Start one cycle` | `bash tools/workbench.sh start` |
+| **03** Launch RViz (wait for Start) | `bash tools/workbench.sh launch` |
+| **13** Scenario 1: compact shared workspace | `bash tools/workbench.sh launch compact` |
+| **14** Scenario 2: stepped-height cell | `bash tools/workbench.sh launch tiered` |
+| **15** Scenario 3: precision transfer cell | `bash tools/workbench.sh launch precision` |
 
-Leave Launch running in terminal 1 and Observe in terminal 2. In terminal 3, check that `machine_tending_coordinator` is the **only** publisher on `/joint_states`, then start the cycle. Look for `FINISHED_AT_S5` and the carrier's return HOME. Press Ctrl-C in Launch and Observe before changing scenes.
+Wait for RViz to open, then run the following tasks in order. Leave Observe running in a second terminal. Check that `machine_tending_coordinator` is the **only** publisher on `/joint_states` before starting the cycle from a third terminal.
 
-Replace task 03 with **13** (`launch compact`, nearby stations share a carrier pose), **14** (`launch tiered`, stepped heights), or **15** (`launch precision`, tighter reach bounds). [Scenario guide](docs/demo/DEMO_SCENARIOS.md) · [All task names](.vscode/tasks.json)
+| VS Code task | Terminal command |
+|---|---|
+| **04** Observe workflow | `bash tools/workbench.sh observe` |
+| **06** Inspect ROS graph | `bash tools/workbench.sh graph` |
+| **05** Start one cycle | `bash tools/workbench.sh start` |
+
+Wait for `FINISHED_AT_S5` and the carrier's return HOME. To end a cycle early, run **07 Cancel cycle** and wait for the cancellation to finish. Then follow the same shutdown steps below before opening another scene.
+
+### Switch scenarios
+
+After the carrier returns HOME, press **Ctrl+C** in Observe and in Launch and wait for RViz to close. If you use Docker, keep `cambot-vscode` running and run the following check. It should print no ROS nodes. The command inherits domain `109` from the container. If you changed the launch domain, use `docker exec -e ROS_DOMAIN_ID=YOUR_DOMAIN` in place of `docker exec`.
+
+```sh
+docker exec cambot-vscode /cambot_entrypoint.sh ros2 node list --no-daemon
+```
+
+Choose the next launch task and repeat **04 Observe → 06 Inspect ROS graph → 05 Start one cycle**. [Scenario guide](docs/demo/DEMO_SCENARIOS.md) · [All task names](.vscode/tasks.json)
 
 ## Repository map
 
@@ -43,7 +61,7 @@ For design rationale, team roles and review conventions, see [decisions](docs/DE
 
 ## Present the project
 
-Show one live cycle and its trial plot. For an offline talk, complete setup steps 1–2. Task 12 (`bash tools/workbench.sh presentation`) generates the deck and serves it on your own machine. To generate just the files, run the commands below. Open the HTML locally to see recorded events alongside a static RViz image. [Presentation generator](tools/build_presentation.py)
+Show one live cycle and its trial plot. For an offline talk, complete setup steps 1–2. Task 12 (`bash tools/workbench.sh presentation`) generates the deck and serves it on your own machine. To generate just the files, run the commands below in Bash. Open the HTML locally to see recorded events alongside a static RViz image. [Presentation generator](tools/build_presentation.py)
 
 ```bash
 deck_dir="$(mktemp -d)/slides"
@@ -53,78 +71,105 @@ printf 'Open %s/CAM-BOT.html\n' "$deck_dir"
 
 ## Setup and requirements
 
-For live RViz, use **Bash on a Linux desktop** with the team's patched Docker image or native Ubuntu 22.04/Humble. For analysis or slides alone, complete steps 1–2. VS Code is optional.
+For live RViz, use a Linux desktop with the patched Ubuntu 22.04 / ROS 2 Humble Docker image or native Ubuntu 22.04 / Humble. For analysis or slides alone, install the host tools in step 1 and complete step 2. VS Code is optional.
 
-### 1. Get the team checkout
+### 1. Install host prerequisites
 
-You need internet access, a writable folder and permission to install system packages. Install Git, LFS, Python and system certificates for your host:
+You need internet access, a writable folder and permission to install system packages.
 
-| Host | One-time prerequisite command |
-|---|---|
-| Ubuntu 22.04 | `sudo apt update && sudo apt install git git-lfs python3-venv python3-pip ca-certificates` |
-| CachyOS | `sudo pacman -S --needed git git-lfs python python-pip ca-certificates` |
+#### CachyOS with fish and niri
 
-Open a terminal in the folder where you keep projects. Use the HTTPS clone command below. If you already have this branch checked out, open that repository root and skip the first two lines. Run all later commands from the root.
+##### Install missing packages
+
+Run this in fish to install the missing prerequisites using your existing Pacman package database. For offline work alone, use the package list through `ca-certificates` and skip the Docker and display steps.
+
+```fish
+set -l cambot_missing
+for pkg in bash git git-lfs python python-pip ca-certificates docker docker-buildx xorg-xhost xorg-xwayland xwayland-satellite
+    if not pacman -Q "$pkg" >/dev/null 2>&1
+        set -a cambot_missing "$pkg"
+    end
+end
+
+if set -q cambot_missing[1]
+    sudo pacman -S --needed $cambot_missing
+end
+```
+
+Check Pacman's proposed transaction, including dependencies. If you need to keep your core libraries at their current versions, decline any transaction that would upgrade or replace them. If downloads fail because the package database is stale, resolve that before continuing. Refreshing only the database with `pacman -Sy` and then installing selected packages can cause a partial upgrade.
+
+##### Start Docker and check the graphical session
+
+Enable Docker and add your account to the `docker` group. Membership grants root-level access. [Docker user setup](https://docs.docker.com/engine/install/linux-postinstall/)
+
+```fish
+sudo systemctl enable --now docker.service
+and sudo usermod -aG docker (id -un)
+```
+
+Log out of the niri session and log back in so your terminals pick up the group membership and niri can initialize Xwayland. In a fresh graphical terminal, run:
+
+```fish
+docker info --format '{{.ServerVersion}}'
+docker buildx version
+echo "DISPLAY=$DISPLAY"
+xhost
+df -h / "$HOME" /var/lib
+```
+
+Docker should respond as your regular user. `DISPLAY` should show niri's assigned display, such as `:0` or `:1`, and `xhost` should connect. Check free space on both the checkout filesystem and the filesystem backing Docker's storage before building. [niri Xwayland setup](https://github.com/niri-wm/niri/blob/v26.04/docs/wiki/Xwayland.md) · [Docker storage paths](https://docs.docker.com/engine/daemon/#daemon-data-directory)
+
+#### Ubuntu 22.04
 
 ```bash
-git clone --branch docs/team-onboarding https://github.com/voidAyush-tsx/CAM-BOT.git
+sudo apt update && sudo apt install git git-lfs python3-venv python3-pip ca-certificates
+```
+
+For the Docker route, install Docker Engine with Buildx and `sudo apt install x11-xserver-utils`. On Wayland, install `xwayland` too. Start Docker with `sudo systemctl start docker.service` and confirm `docker info` works as the user who will run the demo. [Docker Engine installation](https://docs.docker.com/engine/install/ubuntu/) · [Docker user setup](https://docs.docker.com/engine/install/linux-postinstall/)
+
+### 2. Clone CAM-BOT and prepare host Python
+
+Run these commands from the folder where you keep projects. If you already have the checkout, open its root and start at `git status`.
+
+```sh
+git clone --branch main https://github.com/voidAyush-tsx/CAM-BOT.git
 cd CAM-BOT
 git status --short --branch
 git rev-parse HEAD
 git lfs install --local
 git lfs pull
 git lfs fsck
-```
 
-Check the branch, commit and `Git LFS fsck OK` before using the data. [LFS storage notes](docs/GIT_LFS.md)
-
-### 2. Prepare host Python
-
-```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r tools/workbench-requirements.txt
 .venv/bin/python -m pip check
+bash tools/workbench.sh analysis
 ```
 
-The [requirements file](tools/workbench-requirements.txt) pins or bounds NumPy, SciPy, Matplotlib, PyYAML and python-pptx. The workbench selects this venv for analysis. Leave it deactivated in ROS terminals.
+Expect `Git LFS fsck OK`, `No broken requirements found`, and five recorded trials regenerated into a fresh `.cambot-runs/analysis.*` directory. The workbench uses `.venv` for analysis. Leave it deactivated in ROS terminals. [LFS storage notes](docs/GIT_LFS.md) · [Host Python requirements](tools/workbench-requirements.txt)
 
 ### 3. Prepare one ROS environment
 
-<details>
-<summary><strong>Docker on Linux — team RViz environment</strong></summary>
+#### Docker on Linux
 
-Install Docker Engine, Buildx and the display utilities for your desktop:
+##### Build the patched Humble image
 
-- **CachyOS:** `sudo pacman -S --needed docker docker-buildx xorg-xhost`. For Wayland, also install `xorg-xwayland`.
-- **Ubuntu:** Follow [Docker Engine installation](https://docs.docker.com/engine/install/ubuntu/) including the Buildx plugin. Install `xhost` with `sudo apt install x11-xserver-utils`. For Wayland, also install `xwayland`.
+Build the patched Humble image from the repository root. The first build needs a readable CA bundle and access to Docker Hub, GitHub, and the Ubuntu and ROS package mirrors. If `docker image inspect cambot-humble:ay13-reproducible` already finds the image you built for this checkout, continue to the container step. [Image recipe and pinned RViz patch](docs/CLOUD_HUMBLE.md)
 
-Start Docker with `sudo systemctl start docker`. Run `docker info` as the same user who will launch VS Code. If it reports a socket permission error, have your administrator enable Docker access for that account, then sign out and back in before retrying. [Docker user setup](https://docs.docker.com/engine/install/linux-postinstall/)
-
-Run this **in a desktop terminal**. Building a missing image requires a readable system CA bundle and access to Docker Hub, GitHub and the Ubuntu and ROS package mirrors. [Image recipe and pinned RViz patch](docs/CLOUD_HUMBLE.md)
-
-On x86-64, if the Ubuntu archive times out on your network, set `export UBUNTU_MIRROR=https://mirrors.mit.edu/ubuntu` before the block, or use a reachable Ubuntu mirror carrying Jammy updates and security packages. APT verifies the signed package indexes.
-
-```bash
-(
-  set -e
-  docker info --format '{{.ServerVersion}}'
-  docker buildx version
-  test -n "${DISPLAY:-}" && test -d /tmp/.X11-unix || { echo 'Open a graphical desktop terminal'; exit 1; }
-  if ! docker image inspect cambot-humble:ay13-reproducible >/dev/null 2>&1; then
-    ca_bundle=/etc/ssl/certs/ca-certificates.crt
-    test -r "$ca_bundle" || ca_bundle=/etc/ssl/cert.pem
-    test -r "$ca_bundle"
-    docker buildx build --load -f tools/cloud/Dockerfile.humble --build-arg UBUNTU_MIRROR \
-      --secret "id=ca,src=$ca_bundle" -t cambot-humble:ay13-reproducible .
-  fi
-)
+```sh
+docker buildx build --load --progress=plain \
+  -f tools/cloud/Dockerfile.humble \
+  --secret id=ca,src=/etc/ssl/certs/ca-certificates.crt \
+  -t cambot-humble:ay13-reproducible .
 ```
 
-**Existing container?** Check its image, mount and `DISPLAY` with `docker inspect cambot-vscode`. If they match, rerun the `xhost` command and use `docker start cambot-vscode`. If they differ, follow the [replacement instructions](docs/demo/VSCODE.md). On hosts with native Humble too, export `CAMBOT_CONTAINER=cambot-vscode` in each shell and before starting VS Code to select Docker.
+If your system stores its CA bundle at `/etc/ssl/cert.pem`, use that path for `src`. On x86-64, if the Ubuntu archive times out, add `--build-arg UBUNTU_MIRROR=https://mirrors.mit.edu/ubuntu` or use a reachable mirror carrying Jammy updates and security packages. APT verifies the signed package indexes.
 
-**New container?** Create it once. The mounts share the display and checkout. The matching user ID keeps build outputs writable.
+##### Create the container once
 
-```bash
+After the image build succeeds, run `docker ps -a --filter 'name=^/cambot-vscode$'`. If it lists `cambot-vscode`, follow [Restart a later session](#restart-a-later-session). If no container is listed, run the following block from the repository root in a graphical terminal with `DISPLAY` set. The mounts share the display and this checkout. The matching user ID keeps build outputs writable.
+
+```sh
 xhost "+SI:localuser:$(id -un)" &&
 docker run -d --pull=never --name cambot-vscode \
   --user "$(id -u):$(id -g)" -w /workspace/CAM-BOT \
@@ -133,10 +178,10 @@ docker run -d --pull=never --name cambot-vscode \
   -e DISPLAY="$DISPLAY" -e HOME=/tmp/cambot-vscode-home \
   -e QT_QPA_PLATFORM=xcb -e QT_X11_NO_MITSHM=1 -e LIBGL_ALWAYS_SOFTWARE=1 \
   -e ROS_DOMAIN_ID=109 -e ROS_LOCALHOST_ONLY=1 \
-  cambot-humble:ay13-reproducible bash -c 'mkdir -p "$HOME" && exec sleep infinity'
+  cambot-humble:ay13-reproducible bash -ec 'mkdir -p "$HOME" && exec sleep infinity'
 ```
 
-</details>
+On a host that also has native Humble, set `CAMBOT_CONTAINER=cambot-vscode` in the environment before calling the workbench or starting VS Code to select Docker. [Container setup and replacement](docs/demo/VSCODE.md#1-one-time-setup-on-your-cachyos-laptop)
 
 <details>
 <summary><strong>Native Ubuntu 22.04 — ROS 2 Humble</strong></summary>
@@ -179,11 +224,11 @@ Rosdep installs the two packages' declared ROS, Xacro, TF, message and test depe
 
 </details>
 
-### 4. Build, test and run one cycle
+### 4. Build and test the workspace
 
 Run VS Code tasks 00, 01 and 02 or the commands below. Build uses `colcon build --base-paths src` because archived trials contain duplicate packages.
 
-```bash
+```sh
 bash tools/workbench.sh doctor
 bash tools/workbench.sh build
 bash tools/workbench.sh test
@@ -191,12 +236,34 @@ bash tools/workbench.sh test
 
 Expect **two packages finished**, zero package test failures or errors, and `AY-13 DOC CHECK PASS`. Task 02 reports skipped tests separately. On the host, run `bash tools/workbench.sh offline-test` (task 11) to check the analysis tools and documentation using the Python environment from step 2.
 
-Now [run the demo](#run-the-demo). If Launch reports a missing scenario JSON, rebuild this checkout. If the ROS domain is occupied, stop your previous Launch and Observe terminals. Use the same unused `ROS_DOMAIN_ID` everywhere if you change the default of 109.
+Now [run the demo](#run-the-demo). If Launch reports a missing scenario JSON, rerun **01 Build visual demo** to install the scenario files. If the ROS domain is occupied, stop the previous Launch and Observe tasks. Use the same unused `ROS_DOMAIN_ID` in every terminal if you change the default of `109`.
 
-For task 08, replace the container prefix `/workspace/CAM-BOT/` with your host checkout path. After stopping Launch and Observe, check for an empty node list, stop the Docker container and revoke display access.
+## Restart and shut down the Docker session
 
-```bash
-docker exec -e ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-109}" cambot-vscode /cambot_entrypoint.sh ros2 node list --no-daemon
+### Restart a later session
+
+Run this in your graphical terminal to start Docker, grant X11 access for your user, and reuse the existing container.
+
+```sh
+sudo systemctl start docker.service &&
+xhost "+SI:localuser:$(id -un)" &&
+docker start cambot-vscode
+```
+
+`docker ps --filter name=cambot-vscode` should show the container as `Up`. If `docker start` reports `No such container`, return to [Docker setup](#docker-on-linux) to create it. If the checkout path, image, or `DISPLAY` changed, check `docker inspect cambot-vscode` and follow the [container replacement instructions](docs/demo/VSCODE.md#1-one-time-setup-on-your-cachyos-laptop).
+
+### Shut down CAM-BOT
+
+After the final run, stop Observe and Launch and check for an empty ROS node list as described under [Switch scenarios](#switch-scenarios). Then stop the container, revoke X11 access for your user, and confirm that `docker inspect` prints `exited`. Your results stay in `.cambot-runs/` in the host checkout.
+
+```sh
 docker stop cambot-vscode
 xhost "-SI:localuser:$(id -un)"
+docker inspect --format '{{.State.Status}}' cambot-vscode
+```
+
+To stop Docker itself, first run `docker ps` to check for other running containers. If the list is empty, run:
+
+```sh
+sudo systemctl stop docker.service docker.socket
 ```
