@@ -8,6 +8,30 @@ At each target, the coordinator uses live frame transforms (TF) to choose local 
 
 **First visit?** [Start with setup and requirements](#setup-and-requirements). On CachyOS, follow the [fish and niri setup](#cachyos-with-fish-and-niri).
 
+<details>
+<summary><strong>CachyOS quick path (fish + niri + Docker)</strong></summary>
+
+A condensed checklist of the full flow, in order. Each step links to the section with the exact commands and expected output.
+
+**One-time setup**
+
+1. [Install the missing packages](#install-missing-packages), then [enable Docker and add yourself to the `docker` group](#start-docker-and-check-the-graphical-session).
+2. **Log out of niri and back in.** Without this, `docker` still needs `sudo` and Xwayland is not initialized.
+3. In a fresh graphical terminal, [verify Docker, `DISPLAY` and free disk space](#start-docker-and-check-the-graphical-session). Do not continue until `docker info` works without `sudo`.
+4. [Clone the repository, pull Git LFS files and create `.venv`](#2-clone-cam-bot-and-prepare-host-python). Expect `Git LFS fsck OK` and `No broken requirements found`.
+5. [Build the patched Humble image](#build-the-patched-humble-image), then [create the `cambot-vscode` container once](#create-the-container-once).
+6. [Build and test the workspace](#4-build-and-test-the-workspace) with VS Code tasks 00, 01 and 02. The first launch needs this build.
+
+**Every session**
+
+1. [Start Docker, grant X11 access and start the container](#restart-a-later-session).
+2. Run one launch task: **03** original cycle, **13** Scenario 1, **14** Scenario 2 or **15** Scenario 3. Leave it running.
+3. Run **04 Observe** and **06 Inspect ROS graph**, then **05 Start one cycle**. Wait for `FINISHED_AT_S5` and the carrier's return HOME.
+4. Run **07 Cancel cycle** only to stop a cycle early. A finished cycle does not need it.
+5. [Shut down](#shut-down-cam-bot): press **Ctrl+C** in Observe and Launch, confirm the ROS node list is empty, stop the container and revoke X11 access.
+
+</details>
+
 ## Run the demo
 
 Open the repository root in VS Code and choose **Terminal → Run Task**. The terminal commands below work from fish or Bash. For a previously set up Docker container, follow [Restart a later session](#restart-a-later-session) first.
