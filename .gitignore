@@ -38,3 +38,6 @@ rosbag2_*/
 
 # Fresh user demonstration/study outputs (never sealed evidence)
 .cambot-runs/
+
+# Local CAD models
+/CAD-model/

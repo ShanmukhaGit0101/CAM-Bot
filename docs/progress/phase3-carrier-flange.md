@@ -14,7 +14,7 @@ UR5 wrist and a future bimanual module — without designing the bimanual module
 > this repository.** No flange Xacro, dual-arm Xacro, launch file, RViz config,
 > or `dual_arm_cycle.py` has been committed. Treat this document as a record of
 > work to be recovered and committed, not as a description of the repository's
-> contents. See [`AUDIT.md`](../../AUDIT.md) §2.1.
+> contents. See [`AUDIT.md`](https://github.com/voidAyush-tsx/CAM-BOT/blob/fa913e2061fb2a737eb98b9ed89384f1d0f6ced6/AUDIT.md#21-documented-files-that-are-not-in-the-repository) §2.1.
 
 ---
 
