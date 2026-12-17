@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1120" height="320" viewBox="0 0 1120 320">
+  <title>CAM-BOT • CNC machine tending in ROS 2 Humble</title>
+  <desc>Concept illustration of a UR5 carrier with a blue and an orange arm above a workpiece.</desc>
+  <defs>
+    <radialGradient id="sky" cx="78%" cy="56%" r="72%">
+      <stop stop-color="#174653"/><stop offset=".58" stop-color="#102436"/><stop offset="1" stop-color="#0c1626"/>
+    </radialGradient>
+    <linearGradient id="ice" x2=".2" y2="1">
+      <stop stop-color="#9af9ed"/><stop offset="1" stop-color="#37d4c1"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#fafefe"/><stop offset=".38" stop-color="#c0d5e2"/>
+      <stop offset=".7" stop-color="#7d9bac"/><stop offset="1" stop-color="#394e68"/>
+    </linearGradient>
+    <linearGradient id="base">
+      <stop stop-color="#557187"/><stop offset=".25" stop-color="#ecf9fe"/>
+      <stop offset=".55" stop-color="#99baca"/><stop offset="1" stop-color="#354d63"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M0 32V0H32" fill="none" stroke="#8af6ee" stroke-opacity=".15"/>
+    </pattern>
+    <linearGradient id="fade">
+      <stop offset=".36" stop-color="white" stop-opacity="0"/><stop offset=".75" stop-color="white"/>
+    </linearGradient>
+    <mask id="right"><rect width="1120" height="320" fill="url(#fade)"/></mask>
+    <clipPath id="frame"><rect width="1120" height="320" rx="22"/></clipPath>
+    <g id="joint">
+      <circle r="33" fill="#091e2f" stroke="#86adc1" stroke-width="1.5"/>
+      <circle r="30" fill="url(#steel)"/>
+      <circle r="23" fill="#18384d" stroke="#f3ffff" stroke-width="1.5"/>
+      <circle r="18" fill="url(#ice)"/>
+      <path d="M-12 6A14 14 0 0 1 9-11" fill="none" stroke="#eaffff" stroke-width="2"/>
+      <circle r="6" fill="#207887"/>
+    </g>
+    <g id="link">
+      <rect x="0" y="-15" width="160" height="30" rx="7" fill="url(#steel)" stroke="#102537" stroke-width="2"/>
+      <path d="M30-10H130" stroke="white" stroke-width="2"/>
+      <path d="M28-15V15M132-15V15" stroke="#213e53" stroke-width="8"/>
+      <path d="M36-15V15M124-15V15" stroke="#6ce3d9" stroke-width="3"/>
+    </g>
+    <g id="arm" stroke-linejoin="round">
+      <path d="M0 0L-34 32L-14 73" stroke="#0a1d30" stroke-width="21" fill="none"/>
+      <path d="M0 0L-34 32L-14 73" stroke="currentColor" stroke-width="15" fill="none"/>
+      <path d="M0-5L-39 31L-19 73" stroke="white" stroke-opacity=".55" stroke-width="3" fill="none"/>
+      <circle cx="-34" cy="32" r="14" fill="#122a40" stroke="currentColor" stroke-width="3"/>
+      <circle cx="-34" cy="32" r="7" fill="url(#steel)"/>
+      <path d="M-23 72L-14 84H-3" stroke="#c9e5ed" stroke-width="5" fill="none"/>
+      <circle cx="-14" cy="73" r="8" fill="#132d41" stroke="currentColor" stroke-width="3"/>
+    </g>
+    <g id="cross" stroke="#91dcd9" stroke-width="1.5"><path d="M-6 0H6M0-6V6"/></g>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1120" height="320" fill="url(#sky)"/>
+    <rect width="1120" height="320" fill="url(#grid)" mask="url(#right)"/>
+    <g fill="none" stroke="#69e1d5" opacity=".38">
+      <circle cx="865" cy="202" r="212" stroke-dasharray="4 7"/>
+      <circle cx="865" cy="202" r="192"/>
+      <path d="M638 202A227 227 0 0 1 734 17M1066 126A215 215 0 0 1 1066 278" stroke-width="3"/>
+      <path d="M604 266H1095M733 72V286" stroke-dasharray="5 6"/>
+      <ellipse cx="733" cy="266" rx="68" ry="15"/>
+      <ellipse cx="733" cy="266" rx="48" ry="10"/>
+    </g>
+    <use xlink:href="#cross" x="608" y="64"/><use xlink:href="#cross" x="1056" y="64"/>
+    <use xlink:href="#cross" x="608" y="266"/><use xlink:href="#cross" x="1056" y="266"/>
+    <!-- Carrier base, upper arm and forearm -->
+    <ellipse cx="959" cy="266" rx="85" ry="15" fill="#081a27" stroke="#3e7583"/>
+    <rect x="894" y="249" width="130" height="19" rx="7" fill="url(#base)" stroke="#091827" stroke-width="3"/>
+    <rect x="918" y="203" width="82" height="46" rx="8" fill="url(#base)" stroke="#132635" stroke-width="3"/>
+    <path d="M918 237H1000" stroke="#112f43" stroke-width="9"/>
+    <path d="M918 237H1000" stroke="#66e9d7" stroke-width="3"/>
+    <use xlink:href="#link" transform="translate(959 199) rotate(-117)"/>
+    <use xlink:href="#link" transform="translate(886 56) rotate(160) scale(1.018 1)"/>
+    <use xlink:href="#joint" x="959" y="199"/>
+    <use xlink:href="#joint" x="886" y="56"/>
+    <!-- Wrist and mirrored tools -->
+    <rect x="716" y="109" width="34" height="43" rx="6" fill="url(#base)"/>
+    <use xlink:href="#joint" transform="translate(733 112) scale(.77)"/>
+    <use xlink:href="#arm" transform="translate(699 158)" color="#4eb2ff"/>
+    <use xlink:href="#arm" transform="translate(767 158) scale(-1 1)" color="#ff964d"/>
+    <rect x="681" y="142" width="104" height="30" rx="12" fill="url(#steel)" stroke="#122638" stroke-width="3"/>
+    <circle cx="699" cy="157" r="10" fill="#2876d6" stroke="#152e45" stroke-width="4"/>
+    <circle cx="767" cy="157" r="10" fill="#ff964d" stroke="#152e45" stroke-width="4"/>
+    <path d="M723 157H743" stroke="#1c4150" stroke-width="6"/>
+    <path d="M712 232L733 223L754 232L733 241Z" fill="#bbfff3"/>
+    <path d="M712 232L733 241V264L712 255Z" fill="#51e1c9"/>
+    <path d="M754 232L733 241V264L754 255Z" fill="#20999c"/>
+    <!-- Wordmark -->
+    <path d="M54 52H63L53 70H44ZM70 52H79L69 70H60ZM86 52H95L85 70H76Z" fill="#ff995f"/>
+    <text x="111" y="68" fill="#b6d2dc" font-family="monospace" font-size="18" letter-spacing="3" font-weight="bold">TOPS / TEAM 02</text>
+    <g font-family="Arial, Helvetica, sans-serif">
+      <text x="40" y="178" font-size="109" font-weight="900" letter-spacing="-5" fill="#f6fbff">CAM<tspan fill="url(#ice)">-BOT</tspan></text>
+      <text x="48" y="225" font-size="30" font-weight="bold" fill="#ebf5ff">CNC machine tending</text>
+      <text x="49" y="267" font-size="21" fill="#a7c4d6" letter-spacing="1">ROS 2 Humble   ·   UR5   ·   RViz</text>
+    </g>
+  </g>
+</svg>

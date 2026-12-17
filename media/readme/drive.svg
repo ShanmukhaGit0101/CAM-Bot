@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="294" height="46" viewBox="0 0 294 46">
+  <title>Project files on Google Drive</title>
+  <defs>
+    <linearGradient id="surface" x2="0.25" y2="1">
+      <stop stop-color="#1d3045"/><stop offset="1" stop-color="#101c2c"/>
+    </linearGradient>
+  </defs>
+  <rect x="2.5" y="3.5" width="289" height="39" rx="19.5" fill="url(#surface)" stroke="#41566d"/>
+  <g transform="translate(17 13) scale(.83)" color="#7aedd8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M2 7V5a1 1 0 0 1 1-1h6l3 3h9a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/>
+  </g>
+  <text x="44" y="28" textLength="202" lengthAdjust="spacingAndGlyphs" fill="#f5faff" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold">Project files on Google Drive</text>
+  <path d="M260 27l9-9m-9 0h9v9" stroke="#7aedd8" stroke-width="2" fill="none"/>
+</svg>

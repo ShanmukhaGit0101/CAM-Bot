@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="157" height="46" viewBox="0 0 157 46">
+  <title>Run the demo</title>
+  <defs>
+    <linearGradient id="surface" x2="0.25" y2="1">
+      <stop stop-color="#91f8df"/><stop offset="1" stop-color="#47d5c6"/>
+    </linearGradient>
+  </defs>
+  <rect x="2.5" y="3.5" width="152" height="39" rx="19.5" fill="url(#surface)" stroke="#2cb6ac"/>
+  <g transform="translate(17 13) scale(.83)" color="#0d2934" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M6 4v16l13-8Z" fill="currentColor"/>
+  </g>
+  <text x="44" y="28" textLength="93" lengthAdjust="spacingAndGlyphs" fill="#0d2934" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold">Run the demo</text>
+  
+</svg>

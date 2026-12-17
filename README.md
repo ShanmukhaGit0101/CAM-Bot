@@ -1,20 +1,47 @@
-# CAM-BOT
+# ![CAM-BOT](media/readme/cam-bot.svg)
 
-**Carrier-assisted Adaptive Manipulation with Bimanual Operational Technology**
+<p align="center">
+  <strong>Carrier-assisted Adaptive Manipulation with Bimanual Operational Technology</strong>
+</p>
 
-[Setup](#setup-and-requirements) · [Run the demo](#run-the-demo) · [Trial results](#find-trial-results) · [Repository map](#repository-map) · [Presentation](#present-the-project)
+<p align="center">
+  <a href="#setup-and-requirements"><img src="media/readme/setup.svg" alt="Setup"></a>
+  <a href="#run-the-demo"><img src="media/readme/demo.svg" alt="Run the demo"></a>
+  <a href="#find-trial-results"><img src="media/readme/results.svg" alt="Trial results"></a>
+  <a href="#repository-map"><img src="media/readme/map.svg" alt="Repository map"></a>
+  <a href="#present-the-project"><img src="media/readme/slides.svg" alt="Presentation"></a>
+</p>
 
-CAM-BOT simulates CNC machine tending in **ROS 2 Humble**. A UR5 carries a four-joint bimanual placeholder through five stations.
+CAM-BOT simulates CNC machine tending in **ROS 2 Humble**. A UR5 carries a four-joint bimanual placeholder through five stations in RViz. At each station, the coordinator reads live frame transforms (TF), decides whether to move the arms or reposition the carrier, and logs its decision.
 
-**Raw input → Staging → Machine → Output → Finished**
-
-At each station, the coordinator uses live frame transforms (TF) to decide whether to move the arms locally or reposition the carrier. It logs each decision. Physical grasp, collision-free motion and controller-actuated tending remain unverified.
+<p align="center">
+  <strong>Raw input → Staging → Machine → Output → Finished</strong>
+</p>
 
 ## Project highlights
 
-**[Project basics and proof of work on Google Drive](https://drive.google.com/drive/folders/13ifAY45tmMbjz3f3jcOhet5Ur64dqfr7?usp=sharing)**
+In the [October trials](experiments/machine_tending/README.md), CAM-BOT completed all five simulated cycles. Physical grasp, collision-free motion and controller-actuated tending remain unverified.
 
-The TOPS 2 final meeting and TOPS 3 orientation brought the team together on November 17. Select either screenshot to view it at full size.
+<table align="center">
+  <tr>
+    <th>Visual cycles completed</th>
+    <th>Mean cycle time</th>
+    <th>Total carrier repositions</th>
+  </tr>
+  <tr>
+    <td align="center"><strong>5 / 5</strong></td>
+    <td align="center"><strong>19.58 s</strong></td>
+    <td align="center"><strong>25</strong></td>
+  </tr>
+</table>
+
+### TOPS team and project files
+
+Explore the project basics and proof of work in the shared folder. The screenshots below show the November 17 TOPS 2 final meeting and TOPS 3 orientation.
+
+<p align="center">
+  <a href="https://drive.google.com/drive/folders/13ifAY45tmMbjz3f3jcOhet5Ur64dqfr7?usp=sharing"><img src="media/readme/drive.svg" alt="Project files on Google Drive"></a>
+</p>
 
 | Process and learning outcomes | Team meeting |
 |:---:|:---:|
