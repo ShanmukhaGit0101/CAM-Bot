@@ -21,7 +21,7 @@ review; this closeout does not invent another review or hardware result.
   with their original limitations and failed attempts.
 - The original delivery included slides, offline replay, PDF, speaker notes,
   demo guide and final report. For the current branch, [generate the slides,
-  replay and notes](../README.md#present-the-project) from the retained trial.
+  replay and notes](demo/VSCODE.md#2-rehearse-the-complete-code-demonstration) from the retained trial.
 - [Team workstreams](TASK_ALLOCATION.md) and [evidence of completed work](STATUS.md).
 
 - [VS Code execution guide](demo/VSCODE.md): build/test tasks, live demo controls,

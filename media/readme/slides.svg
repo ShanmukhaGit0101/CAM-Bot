@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="151" height="46" viewBox="0 0 151 46">
+  <title>Presentation</title>
+  <defs>
+    <linearGradient id="surface" x2="0.25" y2="1">
+      <stop stop-color="#1d3045"/><stop offset="1" stop-color="#101c2c"/>
+    </linearGradient>
+  </defs>
+  <rect x="2.5" y="3.5" width="146" height="39" rx="19.5" fill="url(#surface)" stroke="#41566d"/>
+  <g transform="translate(17 13) scale(.83)" color="#75e9d8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M2 4h20M4 4v12h16V4m-8 12v3m-4 3 4-3 4 3"/><path d="m8 12 3-3 2 2 3-3"/>
+  </g>
+  <text x="44" y="28" textLength="89" lengthAdjust="spacingAndGlyphs" fill="#f5faff" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold">Presentation</text>
+  
+</svg>
