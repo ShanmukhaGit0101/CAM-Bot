@@ -1,10 +1,26 @@
 # CAM-BOT
 
-**Carrier-assisted Adaptive Manipulation with Bimanual Operational Technology** simulates CNC machine tending in ROS 2 Humble. A UR5 carries a four-joint bimanual placeholder through five stations.
+**Carrier-assisted Adaptive Manipulation with Bimanual Operational Technology**
 
-**Raw input → staging → machine → output → finished**
+[Setup](#setup-and-requirements) · [Run the demo](#run-the-demo) · [Trial results](#find-trial-results) · [Repository map](#repository-map) · [Presentation](#present-the-project)
 
-At each target, the coordinator uses live frame transforms (TF) to choose local arm motion or carrier repositioning and logs the decision. Physical grasp, collision-free motion and controller-actuated tending remain unverified.
+CAM-BOT simulates CNC machine tending in **ROS 2 Humble**. A UR5 carries a four-joint bimanual placeholder through five stations.
+
+**Raw input → Staging → Machine → Output → Finished**
+
+At each station, the coordinator uses live frame transforms (TF) to decide whether to move the arms locally or reposition the carrier. It logs each decision. Physical grasp, collision-free motion and controller-actuated tending remain unverified.
+
+## Project highlights
+
+**[Project basics and proof of work on Google Drive](https://drive.google.com/drive/folders/13ifAY45tmMbjz3f3jcOhet5Ur64dqfr7?usp=sharing)**
+
+The TOPS 2 final meeting and TOPS 3 orientation brought the team together on November 17. Select either screenshot to view it at full size.
+
+| Process and learning outcomes | Team meeting |
+|:---:|:---:|
+| [![Slide outlining the TOP project process, monthly reviews and learning outcomes](media/tops-process-and-outcomes.jpeg)](media/tops-process-and-outcomes.jpeg) | [![CAM-BOT team members and other TOPS participants on Google Meet](media/tops-team-meeting.jpeg)](media/tops-team-meeting.jpeg) |
+
+## Getting started
 
 **First visit?** [Start with setup and requirements](#setup-and-requirements). On CachyOS, follow the [fish and niri setup](#cachyos-with-fish-and-niri).
 
