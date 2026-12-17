@@ -2,7 +2,7 @@
 
 This is the historical workstream plan. For demonstrated results and their
 evidence, see [STATUS.md](STATUS.md). For the live demo and slides, see
-[Present the project](../README.md#present-the-project).
+[Run the demo](../README.md#run-the-demo) and the [presentation](https://drive.google.com/file/d/1ili3jp5ZaVM4gY47Z68MjEHLrbrdIGJN/view?usp=sharing).
 
 Work is split into parallel workstreams so mechanical design, manipulator
 modelling, software, and integration can progress simultaneously.

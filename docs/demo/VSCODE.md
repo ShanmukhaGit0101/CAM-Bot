@@ -150,7 +150,7 @@ For integration behavior, use the live Launch/Observe tasks above.
 | Offline analysis, geometry and presentation tests | Task 11; no ROS required |
 | Carrier and four-joint mock controller action protocols | Optional mock build/test, in the separate controller image below |
 | Compact module design | [CAD README](../../design/compact_module/README.md), `generated/preview.png`, STEP/URDF and mass/clearance reports; optional CAD dependencies are separate |
-| Team workstreams and final results | [Team roles](../TASK_ALLOCATION.md), [results and evidence](../STATUS.md), and [locally generated slides and speaker notes](../../README.md#present-the-project) |
+| Team workstreams and final results | [Team roles](../TASK_ALLOCATION.md), [results and evidence](../STATUS.md), and [locally generated slides and speaker notes](#2-rehearse-the-complete-code-demonstration) |
 
 The workspace task reproduces the existing assumed kinematic model; it is not a
 whole-cell collision or physical placement validation. CAD is a separate prototype

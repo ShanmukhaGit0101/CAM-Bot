@@ -9,7 +9,7 @@
   <a href="#run-the-demo"><img src="media/readme/demo.svg" alt="Run the demo"></a>
   <a href="#find-trial-results"><img src="media/readme/results.svg" alt="Trial results"></a>
   <a href="#repository-map"><img src="media/readme/map.svg" alt="Repository map"></a>
-  <a href="#present-the-project"><img src="media/readme/slides.svg" alt="Presentation"></a>
+  <a href="https://drive.google.com/file/d/1ili3jp5ZaVM4gY47Z68MjEHLrbrdIGJN/view?usp=sharing"><img src="media/readme/slides.svg" alt="Presentation"></a>
 </p>
 
 CAM-BOT simulates CNC machine tending in **ROS 2 Humble**. A UR5 carries a four-joint bimanual placeholder through five stations in RViz. At each station, the coordinator reads live frame transforms (TF), decides whether to move the arms or reposition the carrier, and logs its decision.
@@ -125,16 +125,6 @@ For design rationale, team roles and review conventions, see [decisions](docs/DE
 
 - **Your run.** Launch prints a fresh `.cambot-runs/run.*/` directory. Task 04 saves topic logs in a separate `observers.*` folder. Keep `trials.csv`, `trials.events.jsonl`, `plan.json` and `source-commit.txt` together. In `CAM-BOT: 08 Analyze new trial`, enter the absolute **host** path to the CSV. The Bash equivalent is `bash tools/workbench.sh analyze-run "$csv"`, where `csv` is that host path. See `analysis/` for plots and `motion/` for joint travel.
 - **Published result.** The fixed October experiment recorded **5/5 successful visual cycles**, **19.579117 s** mean cycle time and **25 visual carrier repositions**. Task 09 (`bash tools/workbench.sh analysis`) reproduces the plots in a fresh folder. Keep the sealed captures and plots at their recorded paths. The November layouts have one recorded run each. [October methods and data](experiments/machine_tending/README.md) · [November results](docs/evidence/DELIVERY/scenarios_20261116/README.md)
-
-## Present the project
-
-Show one live cycle and its trial plot. For an offline talk, complete setup steps 1–2. Task 12 (`bash tools/workbench.sh presentation`) generates the deck and serves it on your own machine. To generate just the files, run the commands below in Bash. Open the HTML locally to see recorded events alongside a static RViz image. [Presentation generator](tools/build_presentation.py)
-
-```bash
-deck_dir="$(mktemp -d)/slides"
-.venv/bin/python tools/build_presentation.py --output "$deck_dir"
-printf 'Open %s/CAM-BOT.html\n' "$deck_dir"
-```
 
 ## Setup and requirements
 

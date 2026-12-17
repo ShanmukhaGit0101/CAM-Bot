@@ -2,7 +2,7 @@
 
 Updated 2026-11-16 (Asia/Calcutta). **Final delivery: COMPLETE within the accepted
 visual-demonstrator scope; presentation package prepared.** See
-[project closeout](PROJECT_CLOSEOUT.md) and [presentation instructions](../README.md#present-the-project). This is the only project status matrix. Each AY record,
+[project closeout](PROJECT_CLOSEOUT.md) and [presentation instructions](demo/VSCODE.md#2-rehearse-the-complete-code-demonstration). This is the only project status matrix. Each AY record,
 including prior state, options, exact files, commands, results, limitations and
 next action, is in the [versioned evidence ledger](ayush/ledger.json).
 The [2026-11-05 documentation repair](evidence/AY-13/reproducibility_repair.md)
